@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Obligaciones Negociables + FCIs MEP | Equipo IFA Marconi</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-deep: #06142e;
+      --navy-header: #0a1f44;
+      --cyan-brand: #00a8e8;
+      --cyan-hover: #0090c7;
+      --bg-page: #f4f6fa;
+      --bg-card: #ffffff;
+      --border: #dce3ec;
+      --text-primary: #0a1f44;
+      --text-secondary: #334155;
+      --text-muted: #526075;
+      --ow-badge-bg: #15803d;
+      --ow-badge-text: #ffffff;
+      --ow-row-bg: #f0fdf4;
+      --ow-row-hover: #dcfce7;
+      --neu-badge-bg: #e2e8f0;
+      --neu-badge-text: #1e293b;
+      --neu-row-bg: #ffffff;
+      --neu-row-hover: #f1f5f9;
+      --uw-badge-bg: #b91c1c;
+      --uw-badge-text: #ffffff;
+      --uw-row-bg: #fef2f2;
+      --uw-row-hover: #fee2e2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .top-nav {
+      background-color: var(--navy-header);
+      color: #ffffff;
+      padding: 12px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .nav-left { display: flex; align-items: center; gap: 14px; }
+    .nav-tag {
+      background: rgba(0, 168, 232, 0.2);
+      border: 1px solid rgba(0, 168, 232, 0.5);
+      color: #38bdf8;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .nav-brand-title { font-size: 14.5px; font-weight: 700; color: #ffffff; }
+    .status-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 12px;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill strong { font-family: 'JetBrains Mono', monospace; color: #38bdf8; font-weight: 700; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot.ok { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+    .dot.warn { background: #f59e0b; }
+    .dot.err { background: #ef4444; }
+    .hero-banner {
+      background:
+        radial-gradient(circle at 12% 75%, rgba(0, 168, 232, 0.34) 0%, transparent 45%),
+        radial-gradient(circle at 88% 35%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+        linear-gradient(135deg, #040d21 0%, #081b3a 55%, #06142e 100%);
+      color: #ffffff;
+      padding: 24px 28px 26px;
+      border-bottom: 1px solid #162b52;
+    }
+    .hero-inner {
+      max-width: 1680px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 18px;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 27px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+    .hero-sub { font-size: 12.5px; color: #cbd5e1; margin-top: 5px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+    .btn {
+      background: var(--cyan-brand);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+    .btn:hover { background: var(--cyan-hover); transform: translateY(-1px); }
+    .btn.pill-cta {
+      border-radius: 999px;
+      padding: 9px 18px;
+      background: #ffffff;
+      color: var(--cyan-brand);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .btn.pill-cta:hover { background: #f0f9ff; }
+    .btn.wa-btn { background: #16a34a; color: #ffffff; }
+    .btn.wa-btn:hover { background: #15803d; }
+    .btn.ghost-light {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+    }
+    .btn.ghost-light:hover { background: rgba(255, 255, 255, 0.18); }
+    .btn.outline {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+    .btn.outline:hover { background: #f8fafc; border-color: #94a3b8; }
+    .container { max-width: 1680px; margin: 0 auto; padding: 20px 24px 36px; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 10px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .tab-btn:hover { color: var(--navy-header); }
+    .tab-btn.active { color: var(--navy-header); border-bottom-color: var(--cyan-brand); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(10, 31, 68, 0.04);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 16.5px; font-weight: 800; color: var(--navy-header); }
+    .card-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .filter-group {
+      display: flex;
+      background: #e2e8f0;
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .filter-chip {
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .filter-chip.active { background: var(--navy-header); color: #ffffff; }
+    input[type="text"], input[type="number"], select {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: #fff;
+    }
+    .inline-edit {
+      border: 1px solid rgba(10, 31, 68, 0.15);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 4px 6px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .inline-edit:hover, .inline-edit:focus {
+      border-color: var(--cyan-brand);
+      background: #ffffff;
+      outline: none;
+    }
+    input.no-spin::-webkit-outer-spin-button,
+    input.no-spin::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input.no-spin { -moz-appearance: textfield; }
+    .scan-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 14px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .scan-tag { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--navy-header); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: #0a1f44;
+      color: #ffffff;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      letter-spacing: 0.05em;
+      padding: 11px 10px;
+      border-bottom: 2px solid #06142e;
+      text-align: right;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    th:hover { color: #38bdf8; }
+    th:nth-child(1), th:nth-child(2), th:nth-child(9), th:nth-child(10), th:nth-child(11), th:nth-child(13) { text-align: left; }
+    td {
+      padding: 11px 10px;
+      border-bottom: 1px solid #cbd5e1;
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      color: #0f172a;
+      font-weight: 500;
+      vertical-align: middle;
+    }
+    td:nth-child(1), td:nth-child(2), td:nth-child(9), td:nth-child(10), td:nth-child(11), td:nth-child(13) { text-align: left; }
+    tbody tr.group-divider td { border-bottom: 2.5px solid #94a3b8; }
+    tr.row-Overweight td { background-color: var(--ow-row-bg); }
+    tr.row-Overweight:hover td { background-color: var(--ow-row-hover); }
+    tr.row-Neutral td { background-color: var(--neu-row-bg); }
+    tr.row-Neutral:hover td { background-color: var(--neu-row-hover); }
+    tr.row-Underweight td { background-color: var(--uw-row-bg); }
+    tr.row-Underweight:hover td { background-color: var(--uw-row-hover); }
+    tr.avg-row td {
+      background: #e2e8f0 !important;
+      color: var(--navy-header);
+      font-weight: 800;
+      border-top: 2px solid #64748b;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+    .ticker-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 12px;
+      color: #ffffff;
+      background: #0a1f44;
+      padding: 3px 8px;
+      border-radius: 5px;
+      letter-spacing: 0.02em;
+    }
+    .pos-select {
+      border: none;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      outline: none;
+      font-family: inherit;
+    }
+    .pos-Overweight { background: var(--ow-badge-bg); color: var(--ow-badge-text); }
+    .pos-Neutral { background: var(--neu-badge-bg); color: var(--neu-badge-text); }
+    .pos-Underweight { background: var(--uw-badge-bg); color: var(--uw-badge-text); }
+    .heat-cell {
+      border-radius: 6px;
+      padding: 4px 8px;
+      display: inline-block;
+      min-width: 74px;
+      text-align: right;
+      font-weight: 800;
+    }
+    .chart-box { position: relative; height: 860px; width: 100%; }
+    .chart-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 9px 14px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .bubble-guide { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .b-dot { display: inline-block; border-radius: 50%; background: rgba(10, 31, 68, 0.25); border: 1.5px solid #0a1f44; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 1024px) { .grid-2 { grid-template-columns: 1fr; } }
+    .footnote { font-size: 12px; color: var(--text-muted); margin-top: 12px; }
+    .seuo-footer { max-width: 1680px; margin: 0 auto 36px; padding: 0 24px; }
+    .seuo-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy-header);
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .seuo-box strong { color: var(--navy-header); }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(6, 20, 46, 0.65);
+      z-index: 50; align-items: center; justify-content: center; padding: 16px;
+      backdrop-filter: blur(2px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 12px; max-width: 780px; width: 100%;
+      padding: 24px; box-shadow: 0 20px 30px -5px rgba(6, 20, 46, 0.3);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+    .form-field label { font-size: 11.5px; font-weight: 700; color: var(--navy-header); }
+    textarea.code-out {
+      width: 100%; height: 170px; font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; padding: 10px; border: 1px solid var(--border);
+      border-radius: 8px; background: #06142e; color: #e2e8f0; margin-top: 8px;
+    }
+
+    /* Modo Celular / Mobile Cards */
+    html { -webkit-text-size-adjust: 100%; }
+    .mobile-cards-list { display: none; }
+    .m-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 4px rgba(10, 31, 68, 0.05);
+    }
+    .m-card.row-Overweight { background-color: var(--ow-row-bg); border-left: 4px solid #15803d; }
+    .m-card.row-Neutral { background-color: var(--neu-row-bg); border-left: 4px solid #0284c7; }
+    .m-card.row-Underweight { background-color: var(--uw-row-bg); border-left: 4px solid #b91c1c; }
+    .m-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .m-card-title { font-size: 13.5px; font-weight: 800; color: var(--navy-header); }
+    .m-card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px 10px;
+      margin-top: 8px;
+      font-size: 11.5px;
+    }
+    .m-kv span { display: block; color: var(--text-muted); font-size: 10px; text-transform: uppercase; font-weight: 700; }
+    .m-kv strong { font-family: 'JetBrains Mono', monospace; color: #0f172a; font-size: 12px; }
+    .m-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    @media (max-width: 768px) {
+      .table-wrap { display: none; }
+      .mobile-cards-list { display: block; }
+      .top-nav { padding: 10px 14px; }
+      .nav-brand-title { font-size: 13px; }
+      .status-bar { width: 100%; gap: 6px; }
+      .pill { padding: 4px 8px; font-size: 11px; }
+      .hero-banner { padding: 18px 14px; }
+      .hero-title { font-size: 21px; }
+      .hero-sub { font-size: 11.5px; }
+      .hero-actions { width: 100%; gap: 7px; }
+      .hero-actions .btn { flex: 1 1 auto; justify-content: center; padding: 8px 10px; font-size: 11.5px; }
+      .container { padding: 12px 10px 28px; }
+      .tabs { gap: 2px; margin-bottom: 14px; }
+      .tab-btn { padding: 9px 10px; font-size: 12px; }
+      .card { padding: 14px 12px; border-radius: 10px; }
+      .card-title { font-size: 14.5px; }
+      .filters { width: 100%; }
+      .filters input[type="text"], .filters select { width: 100% !important; min-height: 36px; font-size: 13px; }
+      .filter-group { width: 100%; overflow-x: auto; justify-content: flex-start; }
+      .filter-chip { flex: 1 0 auto; text-align: center; padding: 6px 10px; }
+      .chart-box { height: 420px; }
+      .chart-legend-bar { font-size: 11px; gap: 8px; padding: 8px 10px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .modal { padding: 16px; }
+    }
+
+    #wa-export-stage {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 1080px;
+      background: #ffffff;
+      color: #0a1f44;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+<nav class="top-nav">
+  <div class="nav-left">
+    <span class="nav-tag">Uso Interno</span>
+    <span class="nav-brand-title">Equipo IFA Marconi &bull; Renta Fija Hard Dollar</span>
+  </div>
+  <div class="status-bar">
+    <div class="pill"><span class="dot warn" id="dot-api"></span> <span id="txt-api">Data912...</span></div>
+    <div class="pill"><span class="dot warn" id="dot-fci"></span> <span id="txt-fci">FCIs Weekly...</span></div>
+    <div class="pill"><span class="dot warn" id="dot-ust"></span> <span id="txt-ust">UST Curve...</span></div>
+    <div class="pill">Canje AL30: <strong id="val-canje">--</strong></div>
+    <div class="pill">Liquidación (T+1): <strong id="val-settle">--</strong></div>
+  </div>
+</nav>
+<section class="hero-banner">
+  <div class="hero-inner">
+    <div>
+      <h1 class="hero-title" id="hero-main-title">Obligaciones Negociables + FCIs MEP</h1>
+      <p class="hero-sub">Equipo IFA Marconi &bull; USO INTERNO &bull; Precios Dirty MEP en vivo (T+1), Spreads vs. UST y Posicionamiento Semanal</p>
+    </div>
+    <div class="hero-actions">
+      <button class="btn pill-cta" onclick="refreshAllData()">&#8635; Actualizar Precios</button>
+      <button class="btn wa-btn" onclick="exportTableVerticalImage()">&#128247; Imagen Tabla WhatsApp</button>
+      <button class="btn wa-btn" onclick="exportChartVerticalImage()">&#128200; Imagen Gráfico WhatsApp</button>
+      <button class="btn" onclick="openAddBondModal()">+ Agregar Bono</button>
+      <button class="btn ghost-light" onclick="openExportModal()">Exportar Config GitHub</button>
+      <button class="btn ghost-light" onclick="openManualGuideModal()" title="Instructivo de actualización manual">&#128274; Instructivo Manual</button>
+    </div>
+  </div>
+</section>
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-corps', this, 'Obligaciones Negociables + FCIs MEP')">ONs y FCIs</button>
+    <button class="tab-btn" onclick="switchTab('tab-sobs', this, 'Soberanos | Equipo IFA Marconi')">Soberano</button>
+    <button class="tab-btn" onclick="switchTab('tab-chart', this, 'Gráfico Curvas Hard Dollar (TIR vs MD)')">Gráfico</button>
+    <button class="tab-btn" onclick="switchTab('tab-off', this, 'FCIs OFF & Tbills')">FCIs OFF &amp; Tbills</button>
+  </div>
+  <div id="tab-corps" class="tab-panel active">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Obligaciones Negociables + FCIs MEP | Equipo IFA Marconi | USO INTERNO</div>
+          <div class="card-sub">Ordenado por Modified Duration (MD) &bull; Precios Dirty liquidación T+1 &bull; Curva Corporativa calculada exclusivamente sobre bonos <strong>AAA (Arg)</strong></div>
+        </div>
+        <div class="filters">
+          <input type="text" id="search-corps" placeholder="Buscar ticker..." oninput="renderCorpsTable()" style="width:145px;" />
+          <select id="select-emisor-corps" onchange="renderCorpsTable()" title="Filtrar por Emisor Corporativo">
+            <option value="ALL">Emisor: Todos</option>
+          </select>
+          <div class="filter-group">
+            <button class="filter-chip active" onclick="setFilter('corps','pos','ALL',this)">Todos</button>
+            <button class="filter-chip" onclick="setFilter('corps','pos','Overweight',this)">Overweight</button>
+            <button class="filter-chip" onclick="setFilter('corps','pos','Neutral',this)">Neutral</button>
+            <button class="filter-chip" onclick="setFilter('corps','pos','Underweight',this)">Underweight</button>
+          </div>
+          <div class="filter-group">
+            <button class="filter-chip active" onclick="setFilter('corps','ley','ALL',this)">Ley: Todas</button>
+            <button class="filter-chip" onclick="setFilter('corps','ley','NY',this)">NY</button>
+            <button class="filter-chip" onclick="setFilter('corps','ley','ARG',this)">ARG</button>
+          </div>
+        </div>
+      </div>
+      <div class="scan-strip">
+        <span class="scan-tag">Lectura rápida:</span>
+        <span>1) <strong>Ticker</strong> y <strong>MD</strong> (ordenado de menor a mayor duration)</span>
+        <span>&bull;</span>
+        <span>2) <strong>TIR</strong> y <strong>Volumen</strong> (verde = mayor / rojo = menor)</span>
+        <span>&bull;</span>
+        <span>3) <strong>Renglón</strong> = Posición (<span style="color:#15803d;font-weight:700;">OW</span> / <span style="color:#334155;font-weight:700;">Neutral</span> / <span style="color:#b91c1c;font-weight:700;">UW</span>)</span>
+      </div>
+      <div class="table-wrap">
+        <table id="table-corps">
+          <thead>
+            <tr>
+              <th onclick="sortTable('corps','emisor')">Emisor</th>
+              <th onclick="sortTable('corps','ticker')">Ticker</th>
+              <th onclick="sortTable('corps','md')" style="min-width:82px;">MD</th>
+              <th onclick="sortTable('corps','tir')" style="min-width:96px;">TIR</th>
+              <th onclick="sortTable('corps','cupon')">Cupón</th>
+              <th onclick="sortTable('corps','precio')">Precio (Dirty)</th>
+              <th onclick="sortTable('corps','vn_min')">VN MIN</th>
+              <th onclick="sortTable('corps','volumen')">Volumen</th>
+              <th onclick="sortTable('corps','amort')">Amortización</th>
+              <th onclick="sortTable('corps','ley')">LEY</th>
+              <th onclick="sortTable('corps','calif')">Calificación</th>
+              <th onclick="sortTable('corps','spread')">Spread vs. UST</th>
+              <th onclick="sortTable('corps','pos')">Posición</th>
+              <th onclick="sortTable('corps','ret_cable')">Retorno Cable*</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-corps"></tbody>
+        </table>
+      </div>
+      <div id="mobile-cards-corps" class="mobile-cards-list"></div>
+      <div class="footnote">
+        *Retorno Cable calculado simulando el cashflow con precio Cable ajustado por canje (<code>Precio_Cable = Precio_MEP / (1 + Canje)</code>), y en instrumentos sin flujo fijo (FCIs) ajustando <code>TIR_MEP + Canje / MD</code>. No contempla gastos por operación.
+      </div>
+    </div>
+  </div>
+  <div id="tab-sobs" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Soberanos | Equipo IFA Marconi | USO INTERNO</div>
+          <div class="card-sub">Ordenado por Modified Duration (MD) &bull; Precios Dirty liquidación T+1</div>
+        </div>
+        <div class="filters">
+          <input type="text" id="search-sobs" placeholder="Buscar bono o ticker..." oninput="renderSobsTable()" />
+          <div class="filter-group">
+            <button class="filter-chip active" onclick="setFilter('sobs','pos','ALL',this)">Todos</button>
+            <button class="filter-chip" onclick="setFilter('sobs','pos','Overweight',this)">Overweight</button>
+            <button class="filter-chip" onclick="setFilter('sobs','pos','Neutral',this)">Neutral</button>
+            <button class="filter-chip" onclick="setFilter('sobs','pos','Underweight',this)">Underweight</button>
+          </div>
+        </div>
+      </div>
+      <div class="scan-strip">
+        <span class="scan-tag">Lectura rápida:</span>
+        <span>Incluye <strong>Bopreales</strong>, <strong>Bonares</strong> (AO27, AO28, AN29, AL30, AE38, AL41) y <strong>Globales</strong> ordenados por <strong>MD</strong>.</span>
+      </div>
+      <div class="table-wrap">
+        <table id="table-sobs">
+          <thead>
+            <tr>
+              <th onclick="sortTable('sobs','emisor')">Emisor</th>
+              <th onclick="sortTable('sobs','ticker')">Ticker</th>
+              <th onclick="sortTable('sobs','md')" style="min-width:82px;">MD</th>
+              <th onclick="sortTable('sobs','tir')" style="min-width:96px;">TIR</th>
+              <th onclick="sortTable('sobs','cupon')">Cupón</th>
+              <th onclick="sortTable('sobs','precio')">Precio (Dirty)</th>
+              <th onclick="sortTable('sobs','vn_min')">VN MIN</th>
+              <th onclick="sortTable('sobs','volumen')">Volumen</th>
+              <th onclick="sortTable('sobs','amort')">Amortización</th>
+              <th onclick="sortTable('sobs','ley')">Ley</th>
+              <th onclick="sortTable('sobs','rescate')">Fecha rescate DL</th>
+              <th onclick="sortTable('sobs','spread')">Spread vs UST</th>
+              <th onclick="sortTable('sobs','pos')">Posición</th>
+              <th onclick="sortTable('sobs','ret_cable')">Retorno Cable*</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-sobs"></tbody>
+        </table>
+      </div>
+      <div id="mobile-cards-corps" class="mobile-cards-list"></div>
+      <div id="mobile-cards-sobs" class="mobile-cards-list"></div>
+      <div class="footnote">
+        *Retorno Cable calculado simulando el cashflow con precio Cable ajustado por canje (<code>Precio_Cable = Precio_MEP / (1 + Canje)</code>), y en FCIs ajustando <code>TIR_MEP + Canje / MD</code>. No contempla gastos por operación.
+      </div>
+    </div>
+  </div>
+  <div id="tab-chart" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Curvas Hard Dollar por Categoría de Activo: TIR MEP vs. Modified Duration</div>
+          <div class="card-sub" id="chart-reg-info">Cada categoría tiene su curva logarítmica &bull; Tamaño de burbuja proporcional al volumen &bull; Líneas guía conectan cada etiqueta al punto</div>
+        </div>
+        <div class="filters">
+          <label><input type="checkbox" id="chk-show-labels" checked onchange="updateChart()"> Etiquetas + Líneas</label>
+          <label><input type="checkbox" id="chk-show-vol" checked onchange="updateChart()"> Mostrar Volumen</label>
+          <label><input type="checkbox" id="chk-show-tbills" checked onchange="updateChart()"> Tbills MEP</label>
+          <label><input type="checkbox" id="chk-show-sobs" checked onchange="updateChart()"> Bonares / Bopreales / Globales</label>
+          <label><input type="checkbox" id="chk-show-off" checked onchange="updateChart()"> FCIs OFF</label>
+          <label><input type="checkbox" id="chk-full-scale" onchange="updateChart()"> Escala Completa (ver Soberanos 15%-22%)</label>
+        </div>
+      </div>
+      <div class="chart-legend-bar">
+        <span><strong>Volumen (Tamaño de burbuja):</strong></span>
+        <span class="bubble-guide"><span class="b-dot" style="width:9px;height:9px;"></span> Bajo (&lt;50k)</span>
+        <span class="bubble-guide"><span class="b-dot" style="width:16px;height:16px;"></span> Medio (~200k)</span>
+        <span class="bubble-guide"><span class="b-dot" style="width:24px;height:24px;"></span> Alto (&gt;500k)</span>
+        <span style="margin-left:auto;color:#0a1f44;font-weight:700;">Marcá "Escala Completa" para ver AO27, Bopreales y Soberanos arriba del 12%</span>
+      </div>
+      <div class="chart-box">
+        <canvas id="yieldCurveChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div id="tab-off" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">FCIs OFF (Actualización Mensual Manual)</div>
+            <div class="card-sub">Yield MEP* = <code>Yield Cable - (Canje / Duration)</code> (ya que MEP es más caro que Cable)</div>
+          </div>
+          <button class="btn outline" onclick="resetFciOff()">Restaurar Base</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>FCI</th>
+                <th>Duration</th>
+                <th>Yield Cable (%)</th>
+                <th>Yield MEP* (%)</th>
+                <th>Calificación</th>
+                <th>Trailer Fee</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-fci-off"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Tbills (US Treasury Yield Curve)</div>
+            <div class="card-sub" id="ust-sub-date">Fuente: US Department of the Treasury</div>
+          </div>
+          <button class="btn outline" onclick="openUstPasteModal()">Pegar Tbills Manual</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Plazo</th>
+                <th>Duration</th>
+                <th>Yield Cable</th>
+                <th>Yield MEP</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-ust"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<footer class="seuo-footer">
+  <div class="seuo-box">
+    <strong>S.E.U.O. (Salvo Error u Omisión) — USO INTERNO EXCLUSIVO EQUIPO IFA MARCONI:</strong> La información, cotizaciones, cálculos de TIR, Modified Duration, spreads y posicionamientos (<em>Overweight / Neutral / Underweight</em>) contenidos en este tablero tienen carácter meramente informativo y orientativo, y no constituyen oferta, recomendación personalizada de inversión ni asesoramiento financiero, legal o impositivo. Los precios de mercado provienen de fuentes públicas de terceros y pueden presentar demoras, diferencias de liquidez o variaciones intradiarias; los flujos futuros de cada instrumento están sujetos a las condiciones de emisión vigentes y a eventuales modificaciones. Verifique las condiciones particulares de cada especie antes de ejecutar operaciones.
+  </div>
+</footer>
+<div id="wa-export-stage"></div>
+<div class="modal-backdrop" id="modal-add-bond">
+  <div class="modal">
+    <div class="card-header">
+      <div class="card-title">Agregar Nuevo Bono a la Shortlist</div>
+      <button class="btn outline" onclick="closeModal('modal-add-bond')">✕</button>
+    </div>
+    <p style="font-size:12.5px; color:var(--text-secondary);">
+      Ingresá los datos del instrumento y pegá su cronograma de pagos (<strong>Fecha</strong> + <strong>Flujo Total</strong>). Acepta tanto base <strong>cada 100 VN</strong> como <strong>cada 10.000 VN</strong> (el sistema normaliza la escala automáticamente).
+    </p>
+    <div class="form-grid">
+      <div class="form-field"><label>Categoría</label><select id="nb-cat"><option value="corps">ONs y FCIs</option><option value="sobs">Soberano</option></select></div>
+      <div class="form-field"><label>Emisor / Nombre</label><input type="text" id="nb-emisor" placeholder="Ej: Pampa Energía 2038" /></div>
+      <div class="form-field"><label>Ticker MEP (terminado en O o D)</label><input type="text" id="nb-ticker" placeholder="Ej: MGCXO" /></div>
+      <div class="form-field"><label>Cupón Anual (%)</label><input type="number" step="0.01" id="nb-cupon" placeholder="Ej: 8.50" /></div>
+      <div class="form-field"><label>VN MIN</label><input type="number" id="nb-vn" value="1" /></div>
+      <div class="form-field"><label>Amortización</label><select id="nb-amort"><option value="Bullet">Bullet</option><option value="Sinkable">Sinkable</option></select></div>
+      <div class="form-field"><label>LEY</label><select id="nb-ley"><option value="NY">NY</option><option value="ARG">ARG</option></select></div>
+      <div class="form-field"><label>Calificación</label><input type="text" id="nb-calif" value="AAA (Arg)" /></div>
+      <div class="form-field"><label>Posición Inicial</label><select id="nb-pos"><option value="Overweight">Overweight</option><option value="Neutral" selected>Neutral</option><option value="Underweight">Underweight</option></select></div>
+    </div>
+    <div class="form-field" style="margin-top:12px;">
+      <label>Cashflow (Fecha <code>DD/MM/YYYY</code> o <code>YYYY-MM-DD</code> y Flujo Total por línea)</label>
+      <textarea class="code-out" id="nb-cf" style="height:140px;" placeholder="03/03/2027	2.10&#10;03/06/2027	2.14&#10;03/09/2027	102.14"></textarea>
+    </div>
+    <div style="margin-top:14px; display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn outline" onclick="closeModal('modal-add-bond')">Cancelar</button>
+      <button class="btn" onclick="saveNewBond()">Guardar Bono</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="modal-export">
+  <div class="modal">
+    <div class="card-header">
+      <div class="card-title">Publicar cambios en GitHub (Pesos, Calificaciones, FCIs y Nuevos Bonos)</div>
+      <button class="btn outline" onclick="closeModal('modal-export')">✕</button>
+    </div>
+    <p style="font-size:12.5px; color:var(--text-secondary);">
+      Todos tus cambios quedan guardados localmente al instante. Para publicarlos en GitHub Pages y que los vea todo el equipo, copiá este bloque y reemplazá la constante <code>WEEKLY_OVERRIDES</code> al inicio del <code>&lt;script&gt;</code> en <code>index.html</code>:
+    </p>
+    <textarea class="code-out" id="export-code-area" readonly></textarea>
+    <div style="margin-top:12px; display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn" onclick="copyExportCode()">Copiar al Portapapeles</button>
+      <button class="btn outline" onclick="clearLocalOverrides()">Resetear Cambios Locales</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="modal-ust">
+  <div class="modal">
+    <div class="card-header">
+      <div class="card-title">Pegar fila de US Treasury Yield Curve</div>
+      <button class="btn outline" onclick="closeModal('modal-ust')">✕</button>
+    </div>
+    <p style="font-size:12.5px; color:var(--text-secondary);">
+      Copiá la última fila de la tabla de Treasury.gov (desde la fecha hasta 10 Yr / 30 Yr) y pegala acá:
+    </p>
+    <textarea class="code-out" id="ust-paste-area" style="height:100px;" placeholder="Ej: 12/08/2026	4.25	4.26	4.28	4.32	4.35	4.42	4.55	4.62	4.66	4.70	4.78	4.90"></textarea>
+    <div style="margin-top:12px; display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn" onclick="applyPastedUst()">Aplicar Curva UST</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONTRASEÑA INSTRUCTIVO MANUAL -->
+<div class="modal-backdrop" id="modal-guide-auth">
+  <div class="modal" style="max-width:440px;">
+    <div class="card-header">
+      <div class="card-title">&#128274; Acceso Restringido</div>
+      <button class="btn outline" onclick="closeModal('modal-guide-auth')">✕</button>
+    </div>
+    <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:10px;">
+      Ingresá la contraseña para desbloquear el instructivo de actualización de instrumentos manuales:
+    </p>
+    <input type="password" id="guide-pass-input" placeholder="Contraseña..." style="width:100%; margin-bottom:10px;" onkeydown="if(event.key==='Enter') verifyGuidePassword()" />
+    <div id="guide-pass-error" style="color:#b91c1c; font-size:12px; font-weight:700; display:none; margin-bottom:8px;">Contraseña incorrecta.</div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn outline" onclick="closeModal('modal-guide-auth')">Cancelar</button>
+      <button class="btn" onclick="verifyGuidePassword()">Desbloquear</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL INSTRUCTIVO OCULTO: ACTUALIZACIÓN DE INSTRUMENTOS MANUALES -->
+<div class="modal-backdrop" id="modal-manual-guide">
+  <div class="modal" style="max-width:740px;">
+    <div class="card-header">
+      <div class="card-title">&#128216; Instructivo: Actualización de Instrumentos Manuales</div>
+      <button class="btn outline" onclick="closeModal('modal-manual-guide')">✕</button>
+    </div>
+    <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.55;">
+      <p style="margin-bottom:10px;">
+        Los instrumentos que no cotizan con flujo fijo o que requieren carga manual periódica se actualizan de la siguiente manera:
+      </p>
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px; margin-bottom:12px;">
+        <div style="font-weight:800; color:#0a1f44; margin-bottom:4px;">1. FCIs Locales MEP (ESTRA1A, BAHUSDA, ESTRA3A) y FCI Soberano (BCRDolarA)</div>
+        <ul style="padding-left:18px; margin:0;">
+          <li>En la tabla o tarjeta del instrumento, editá directamente los campos de <strong>MD</strong> o <strong>TIR (%)</strong>.</li>
+          <li>El tablero recalcula automáticamente <code>Retorno Cable = TIR + (Canje / MD)</code>, el <code>Spread vs. UST</code> y la posición en el gráfico.</li>
+        </ul>
+      </div>
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px; margin-bottom:12px;">
+        <div style="font-weight:800; color:#0a1f44; margin-bottom:4px;">2. FCIs Offshore (Pestaña "FCIs OFF &amp; Tbills")</div>
+        <ul style="padding-left:18px; margin:0;">
+          <li>Editá <strong>Duration</strong> o <strong>Yield Cable (%)</strong> de cada fondo offshore.</li>
+          <li>El sistema calcula <code>Yield MEP* = Yield Cable - (Canje / Duration)</code> y actualiza la serie violeta del gráfico. Usá <strong>Restaurar Base</strong> si querés volver a los valores iniciales.</li>
+        </ul>
+      </div>
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px; margin-bottom:12px;">
+        <div style="font-weight:800; color:#0a1f44; margin-bottom:4px;">3. Curva US Treasury / T-Bills (Pestaña "FCIs OFF &amp; Tbills")</div>
+        <ul style="padding-left:18px; margin:0;">
+          <li>Hacé clic en <strong>Pegar Tbills Manual</strong> y pegá la fila completa del Tesoro (fecha + rendimientos hasta 10 Yr).</li>
+          <li>Al aplicar, se actualiza la curva benchmark MEP y se recalculan todos los spreads en <code>bps</code>.</li>
+        </ul>
+      </div>
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px; margin-bottom:12px;">
+        <div style="font-weight:800; color:#0a1f44; margin-bottom:4px;">4. Nuevos Bonos con Cronograma de Pagos ("+ Agregar Bono")</div>
+        <ul style="padding-left:18px; margin:0;">
+          <li>Completá Emisor, Ticker MEP, Cupón, VN MIN, Amortización, Ley y Calificación.</li>
+          <li>Pegá el cronograma de pagos (<code>DD/MM/YYYY</code> o <code>YYYY-MM-DD</code> y flujo total por línea). El motor calcula TIR, MD y Retorno Cable con el precio en vivo de Data912.</li>
+        </ul>
+      </div>
+      <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:8px; padding:10px 14px; color:#14532d; font-weight:600;">
+        Para dejar los cambios fijos en el archivo del equipo: hacé tus ediciones, tocá <strong>Exportar Config GitHub</strong>, copiá el bloque y reemplazá <code>WEEKLY_OVERRIDES</code> en <code>index.html</code>.
+      </div>
+    </div>
+    <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+      <button class="btn" onclick="closeModal('modal-manual-guide')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const WEEKLY_OVERRIDES = {
+  updatedAt: "2026-12-09",
+  positions: {},
+  ratings: {},
+  fciLocalRates: {},
+  fcisOff: null,
+  customBonds: { corps: [], sobs: [] }
+};
+const BASE_DATA = {"corps": [{"emisor": "Arcor 2033", "ticker": "RC1CO", "md_static": 4.6133, "tir_static": 0.069741, "cupon": 0.076, "precio_static": 1.0595, "vn_min": 1000, "amort": "Sinkable", "ley": "NY", "calif": "AAA (Arg)", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-01-31", "cf": 380.0}, {"d": "2026-07-31", "cf": 380.0}, {"d": "2027-01-31", "cf": 380.0}, {"d": "2027-07-31", "cf": 380.0}, {"d": "2028-01-31", "cf": 380.0}, {"d": "2028-07-31", "cf": 380.0}, {"d": "2029-01-31", "cf": 380.0}, {"d": "2029-07-31", "cf": 380.0}, {"d": "2030-01-31", "cf": 380.0}, {"d": "2030-07-31", "cf": 380.0}, {"d": "2031-01-31", "cf": 380.0}, {"d": "2031-07-31", "cf": 3680.0}, {"d": "2032-01-31", "cf": 254.6}, {"d": "2032-07-31", "cf": 3554.6}, {"d": "2033-01-31", "cf": 129.2}, {"d": "2033-07-31", "cf": 3529.2}]}, {"emisor": "Telecom 2031", "ticker": "TLCMO", "md_static": 3.0742, "tir_static": 0.072525, "cupon": 0.095, "precio_static": 1.1095, "vn_min": 1000, "amort": "Sinkable", "ley": "NY", "calif": "AAA (Arg)", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-01-18", "cf": 475.0}, {"d": "2026-07-18", "cf": 475.0}, {"d": "2027-01-18", "cf": 475.0}, {"d": "2027-07-18", "cf": 475.0}, {"d": "2028-01-18", "cf": 475.0}, {"d": "2028-07-18", "cf": 475.0}, {"d": "2029-01-18", "cf": 475.0}, {"d": "2029-07-18", "cf": 3775.0}, {"d": "2030-01-18", "cf": 318.25}, {"d": "2030-07-18", "cf": 3618.25}, {"d": "2031-01-18", "cf": 161.5}, {"d": "2031-07-18", "cf": 3561.5}]}, {"emisor": "Telecom 2033", "ticker": "TLCPO", "md_static": 4.7371, "tir_static": 0.090867, "cupon": 0.08, "precio_static": 1.017125, "vn_min": 1000, "amort": "Bullet", "ley": "NY", "calif": "AAA (Arg)", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2025-11-28", "cf": 462.5}, {"d": "2026-05-28", "cf": 462.5}, {"d": "2026-11-28", "cf": 462.5}, {"d": "2027-05-28", "cf": 462.5}, {"d": "2027-11-28", "cf": 462.5}, {"d": "2028-05-28", "cf": 462.5}, {"d": "2028-11-28", "cf": 462.5}, {"d": "2029-05-28", "cf": 462.5}, {"d": "2029-11-28", "cf": 462.5}, {"d": "2030-05-28", "cf": 462.5}, {"d": "2030-11-28", "cf": 462.5}, {"d": "2031-05-28", "cf": 462.5}, {"d": "2031-11-28", "cf": 462.5}, {"d": "2032-05-28", "cf": 5462.5}, {"d": "2032-11-28", "cf": 231.25}, {"d": "2033-05-28", "cf": 5231.25}]}, {"emisor": "Telecom 2036", "ticker": "TLCTO", "md_static": 6.0698, "tir_static": 0.090764, "cupon": 0.085, "precio_static": 1.007875, "vn_min": 1, "amort": "Sinkable", "ley": "NY", "calif": "AAA (Arg)", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-07-20", "cf": 425.0}, {"d": "2027-01-20", "cf": 425.0}, {"d": "2027-07-20", "cf": 425.0}, {"d": "2028-01-20", "cf": 425.0}, {"d": "2028-07-20", "cf": 425.0}, {"d": "2029-01-20", "cf": 425.0}, {"d": "2029-07-20", "cf": 425.0}, {"d": "2030-01-20", "cf": 425.0}, {"d": "2030-07-20", "cf": 425.0}, {"d": "2031-01-20", "cf": 425.0}, {"d": "2031-07-20", "cf": 425.0}, {"d": "2032-01-20", "cf": 425.0}, {"d": "2032-07-20", "cf": 425.0}, {"d": "2033-01-20", "cf": 425.0}, {"d": "2033-07-20", "cf": 425.0}, {"d": "2034-01-20", "cf": 425.0}, {"d": "2034-07-20", "cf": 425.0}, {"d": "2035-01-20", "cf": 5425.0}, {"d": "2035-07-20", "cf": 212.5}, {"d": "2036-01-20", "cf": 5212.5}]}, {"emisor": "AA2000 2031", "ticker": "ARC1O", "md_static": 2.4111, "tir_static": 0.054246, "cupon": 0.085, "precio_static": 1.058375, "vn_min": 1000, "amort": "Sinkable", "ley": "NY", "calif": "AAA (Arg)", "pos": "Underweight", "is_fci": false, "cf": [{"d": "2026-02-01", "cf": 365.39}, {"d": "2026-05-01", "cf": 209.25}, {"d": "2026-08-01", "cf": 298.7}, {"d": "2026-11-01", "cf": 207.35}, {"d": "2027-02-01", "cf": 685.58}, {"d": "2027-05-01", "cf": 470.38}, {"d": "2027-08-01", "cf": 614.37}, {"d": "2027-11-01", "cf": 511.19}, {"d": "2028-02-01", "cf": 739.29}, {"d": "2028-05-01", "cf": 512.69}, {"d": "2028-08-01", "cf": 156.0}, {"d": "2028-11-01", "cf": 662.18}, {"d": "2029-02-01", "cf": 856.4}, {"d": "2029-05-01", "cf": 625.96}, {"d": "2029-08-01", "cf": 778.06}, {"d": "2029-11-01", "cf": 664.86}, {"d": "2030-02-01", "cf": 831.68}, {"d": "2030-05-01", "cf": 604.61}, {"d": "2030-08-01", "cf": 755.3}, {"d": "2030-11-01", "cf": 643.09}, {"d": "2031-02-01", "cf": 850.5}, {"d": "2031-05-01", "cf": 621.81}, {"d": "2031-08-01", "cf": 466.08}]}, {"emisor": "AA2000 2036", "ticker": "AERDO", "md_static": 5.7002, "tir_static": 0.078812, "cupon": 0.08, "precio_static": 1.024125, "vn_min": 1000, "amort": "Sinkable", "ley": "NY", "calif": "AAA (Arg)", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2027-05-05", "cf": 400.0}, {"d": "2027-08-05", "cf": 200.0}, {"d": "2027-11-05", "cf": 200.0}, {"d": "2028-02-05", "cf": 200.0}, {"d": "2028-05-05", "cf": 200.0}, {"d": "2028-08-05", "cf": 200.0}, {"d": "2028-11-05", "cf": 200.0}, {"d": "2029-02-05", "cf": 200.0}, {"d": "2029-05-05", "cf": 200.0}, {"d": "2029-08-05", "cf": 200.0}, {"d": "2029-11-05", "cf": 200.0}, {"d": "2030-02-05", "cf": 200.0}, {"d": "2030-05-05", "cf": 200.0}, {"d": "2030-08-05", "cf": 200.0}, {"d": "2030-11-05", "cf": 200.0}, {"d": "2031-02-05", "cf": 200.0}, {"d": "2031-05-05", "cf": 200.0}, {"d": "2031-08-05", "cf": 200.0}, {"d": "2031-11-05", "cf": 200.0}, {"d": "2032-02-05", "cf": 700.0}, {"d": "2032-05-05", "cf": 690.0}, {"d": "2032-08-05", "cf": 680.0}, {"d": "2032-11-05", "cf": 670.0}, {"d": "2033-02-05", "cf": 660.0}, {"d": "2033-05-05", "cf": 650.0}, {"d": "2033-08-05", "cf": 640.0}, {"d": "2033-11-05", "cf": 630.0}, {"d": "2034-02-05", "cf": 620.0}, {"d": "2034-05-05", "cf": 610.0}, {"d": "2034-08-05", "cf": 600.0}, {"d": "2034-11-05", "cf": 590.0}, {"d": "2035-02-05", "cf": 580.0}, {"d": "2035-05-05", "cf": 570.0}, {"d": "2035-08-05", "cf": 560.0}, {"d": "2035-11-05", "cf": 550.0}, {"d": "2036-02-05", "cf": 540.0}, {"d": "2036-05-05", "cf": 530.0}, {"d": "2036-08-05", "cf": 520.0}, {"d": "2036-11-05", "cf": 510.0}]}, {"emisor": "Genneia 2033", "ticker": "GN49O", "md_static": 4.7269, "tir_static": 0.078703, "cupon": 0.0775, "precio_static": 1.039625, "vn_min": 1000, "amort": "Sinkable", "ley": "NY", "calif": "AA+ (Moodys)", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-06-02", "cf": 387.5}, {"d": "2026-12-02", "cf": 387.5}, {"d": "2027-06-02", "cf": 387.5}, {"d": "2027-12-02", "cf": 387.5}, {"d": "2028-06-02", "cf": 387.5}, {"d": "2028-12-02", "cf": 387.5}, {"d": "2029-06-02", "cf": 387.5}, {"d": "2029-12-02", "cf": 387.5}, {"d": "2030-06-02", "cf": 387.5}, {"d": "2030-12-02", "cf": 387.5}, {"d": "2031-06-02", "cf": 387.5}, {"d": "2031-12-02", "cf": 3687.5}, {"d": "2032-06-02", "cf": 259.63}, {"d": "2032-12-02", "cf": 3559.63}, {"d": "2033-06-02", "cf": 131.75}, {"d": "2033-12-02", "cf": 3531.75}]}, {"emisor": "Pampa Energía 2031", "ticker": "MGCMO", "md_static": 4.0296, "tir_static": 0.06536, "cupon": 0.0795, "precio_static": 1.079125, "vn_min": 10000, "amort": "Bullet", "ley": "NY", "calif": "AAA (Arg)", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-03-10", "cf": 397.5}, {"d": "2026-09-10", "cf": 397.5}, {"d": "2027-03-10", "cf": 397.5}, {"d": "2027-09-10", "cf": 397.5}, {"d": "2028-03-10", "cf": 397.5}, {"d": "2028-09-10", "cf": 397.5}, {"d": "2029-03-10", "cf": 397.5}, {"d": "2029-09-10", "cf": 397.5}, {"d": "2030-03-10", "cf": 397.5}, {"d": "2030-09-10", "cf": 397.5}, {"d": "2031-03-10", "cf": 397.5}, {"d": "2031-09-10", "cf": 10397.5}]}, {"emisor": "Pampa Energía 2034", "ticker": "MGCOO", "md_static": 5.9248, "tir_static": 0.076921, "cupon": 0.0788, "precio_static": 1.055125, "vn_min": 10000, "amort": "Bullet", "ley": "NY", "calif": "AAA (Arg)", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2026-06-16", "cf": 393.75}, {"d": "2026-12-16", "cf": 393.75}, {"d": "2027-06-16", "cf": 393.75}, {"d": "2027-12-16", "cf": 393.75}, {"d": "2028-06-16", "cf": 393.75}, {"d": "2028-12-16", "cf": 393.75}, {"d": "2029-06-16", "cf": 393.75}, {"d": "2029-12-16", "cf": 393.75}, {"d": "2030-06-16", "cf": 393.75}, {"d": "2030-12-16", "cf": 393.75}, {"d": "2031-06-16", "cf": 393.75}, {"d": "2031-12-16", "cf": 393.75}, {"d": "2032-06-16", "cf": 393.75}, {"d": "2032-12-16", "cf": 393.75}, {"d": "2033-06-16", "cf": 393.75}, {"d": "2033-12-16", "cf": 393.75}, {"d": "2034-06-16", "cf": 393.75}, {"d": "2034-12-16", "cf": 10393.75}]}, {"emisor": "Pampa Energía 2037", "ticker": "MGCRO", "md_static": 7.4855, "tir_static": 0.084255, "cupon": 0.078, "precio_static": 0.967225, "vn_min": 1000, "amort": "Bullet", "ley": "NY", "calif": "AAA (Arg)", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2026-05-14", "cf": 387.5}, {"d": "2026-11-14", "cf": 387.5}, {"d": "2027-05-14", "cf": 387.5}, {"d": "2027-11-14", "cf": 387.5}, {"d": "2028-05-14", "cf": 387.5}, {"d": "2028-11-14", "cf": 387.5}, {"d": "2029-05-14", "cf": 387.5}, {"d": "2029-11-14", "cf": 387.5}, {"d": "2030-05-14", "cf": 387.5}, {"d": "2030-11-14", "cf": 387.5}, {"d": "2031-05-14", "cf": 387.5}, {"d": "2031-11-14", "cf": 387.5}, {"d": "2032-05-14", "cf": 387.5}, {"d": "2032-11-14", "cf": 387.5}, {"d": "2033-05-14", "cf": 387.5}, {"d": "2033-11-14", "cf": 387.5}, {"d": "2034-05-14", "cf": 387.5}, {"d": "2034-11-14", "cf": 387.5}, {"d": "2035-05-14", "cf": 387.5}, {"d": "2035-11-14", "cf": 387.5}, {"d": "2036-05-14", "cf": 387.5}, {"d": "2036-11-14", "cf": 387.5}, {"d": "2037-05-14", "cf": 387.5}, {"d": "2037-11-14", "cf": 10387.5}]}, {"emisor": "Tecpetrol 2030", "ticker": "TTCDO", "md_static": 3.4608, "tir_static": 0.065849, "cupon": 0.07625, "precio_static": 1.04475, "vn_min": 1000, "amort": "Bullet", "ley": "NY", "calif": "AAA (Arg)", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-05-03", "cf": 381.25}, {"d": "2026-11-03", "cf": 381.25}, {"d": "2027-05-03", "cf": 381.25}, {"d": "2027-11-03", "cf": 381.25}, {"d": "2028-05-03", "cf": 381.25}, {"d": "2028-11-03", "cf": 381.25}, {"d": "2029-05-03", "cf": 381.25}, {"d": "2029-11-03", "cf": 381.25}, {"d": "2030-05-03", "cf": 381.25}, {"d": "2030-11-03", "cf": 10381.25}]}, {"emisor": "Tecpetrol 2033", "ticker": "TTCAO", "md_static": 4.2258, "tir_static": 0.079566, "cupon": 0.07625, "precio_static": 1.01925, "vn_min": 1000, "amort": "Bullet", "ley": "NY", "calif": "AAA (Arg)", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2025-07-22", "cf": 381.25}, {"d": "2026-01-22", "cf": 381.25}, {"d": "2026-07-22", "cf": 381.25}, {"d": "2027-01-22", "cf": 381.25}, {"d": "2027-07-22", "cf": 381.25}, {"d": "2028-01-22", "cf": 381.25}, {"d": "2028-07-22", "cf": 381.25}, {"d": "2029-01-22", "cf": 381.25}, {"d": "2029-07-22", "cf": 381.25}, {"d": "2030-01-22", "cf": 381.25}, {"d": "2030-07-22", "cf": 381.25}, {"d": "2031-01-22", "cf": 3681.25}, {"d": "2031-07-22", "cf": 255.44}, {"d": "2032-01-22", "cf": 3555.44}, {"d": "2032-07-22", "cf": 129.63}, {"d": "2033-01-22", "cf": 3529.63}]}, {"emisor": "TGS 2031", "ticker": "TSC3O", "md_static": 3.8568, "tir_static": 0.069697, "cupon": 0.085, "precio_static": 1.0945, "vn_min": 10000, "amort": "Sinkable", "ley": "NY", "calif": "B- (Global)", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-01-24", "cf": 425.0}, {"d": "2026-07-24", "cf": 425.0}, {"d": "2027-01-24", "cf": 425.0}, {"d": "2027-07-24", "cf": 425.0}, {"d": "2028-01-24", "cf": 425.0}, {"d": "2028-07-24", "cf": 425.0}, {"d": "2029-01-24", "cf": 425.0}, {"d": "2029-07-24", "cf": 425.0}, {"d": "2030-01-24", "cf": 425.0}, {"d": "2030-07-24", "cf": 425.0}, {"d": "2031-01-24", "cf": 425.0}, {"d": "2031-07-24", "cf": 10425.0}]}, {"emisor": "TGS 2035", "ticker": "TSC4O", "md_static": 6.6101, "tir_static": 0.079906, "cupon": 0.0775, "precio_static": 0.9965, "vn_min": 1000, "amort": "Bullet", "ley": "NY", "calif": "B- (Global)", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2026-05-20", "cf": 387.5}, {"d": "2026-11-20", "cf": 387.5}, {"d": "2027-05-20", "cf": 387.5}, {"d": "2027-11-20", "cf": 387.5}, {"d": "2028-05-20", "cf": 387.5}, {"d": "2028-11-20", "cf": 387.5}, {"d": "2029-05-20", "cf": 387.5}, {"d": "2029-11-20", "cf": 387.5}, {"d": "2030-05-20", "cf": 387.5}, {"d": "2030-11-20", "cf": 387.5}, {"d": "2031-05-20", "cf": 387.5}, {"d": "2031-11-20", "cf": 387.5}, {"d": "2032-05-20", "cf": 387.5}, {"d": "2032-11-20", "cf": 387.5}, {"d": "2033-05-20", "cf": 387.5}, {"d": "2033-11-20", "cf": 387.5}, {"d": "2034-05-20", "cf": 387.5}, {"d": "2034-11-20", "cf": 387.5}, {"d": "2035-05-20", "cf": 387.5}, {"d": "2035-11-20", "cf": 10387.5}]}, {"emisor": "YPF 2029", "ticker": "YMCIO", "md_static": 1.2476, "tir_static": 0.039989, "cupon": 0.09, "precio_static": 0.94435, "vn_min": 1, "amort": "Sinkable", "ley": "NY", "calif": "AAA (Arg)", "pos": "Underweight", "is_fci": false, "cf": [{"d": "2026-06-30", "cf": 1878.57}, {"d": "2026-12-30", "cf": 1814.29}, {"d": "2027-06-30", "cf": 1750.0}, {"d": "2027-12-30", "cf": 1685.71}, {"d": "2028-06-30", "cf": 1621.43}, {"d": "2028-12-30", "cf": 1557.14}, {"d": "2029-06-30", "cf": 1492.86}]}, {"emisor": "YPF 2031", "ticker": "YMCXO", "md_static": 3.5416, "tir_static": 0.069902, "cupon": 0.0875, "precio_static": 1.086, "vn_min": 1, "amort": "Sinkable", "ley": "NY", "calif": "AAA (Arg)", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2026-03-11", "cf": 437.5}, {"d": "2026-09-11", "cf": 437.5}, {"d": "2027-03-11", "cf": 437.5}, {"d": "2027-09-11", "cf": 437.5}, {"d": "2028-03-11", "cf": 437.5}, {"d": "2028-09-11", "cf": 437.5}, {"d": "2029-03-11", "cf": 437.5}, {"d": "2029-09-11", "cf": 2437.5}, {"d": "2030-03-11", "cf": 350.0}, {"d": "2030-09-11", "cf": 2350.0}, {"d": "2031-03-11", "cf": 262.5}, {"d": "2031-09-11", "cf": 6262.5}]}, {"emisor": "YPF 2034", "ticker": "YM34O", "md_static": 4.8518, "tir_static": 0.080431, "cupon": 0.0825, "precio_static": 1.04775, "vn_min": 1, "amort": "Sinkable", "ley": "NY", "calif": "AAA (Arg)", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2026-01-17", "cf": 412.5}, {"d": "2026-07-17", "cf": 412.5}, {"d": "2027-01-17", "cf": 412.5}, {"d": "2027-07-17", "cf": 412.5}, {"d": "2028-01-17", "cf": 412.5}, {"d": "2028-07-17", "cf": 412.5}, {"d": "2029-01-17", "cf": 412.5}, {"d": "2029-07-17", "cf": 412.5}, {"d": "2030-01-17", "cf": 412.5}, {"d": "2030-07-17", "cf": 412.5}, {"d": "2031-01-17", "cf": 412.5}, {"d": "2031-07-17", "cf": 412.5}, {"d": "2032-01-17", "cf": 3412.5}, {"d": "2032-07-17", "cf": 288.75}, {"d": "2033-01-17", "cf": 3288.75}, {"d": "2033-07-17", "cf": 165.0}, {"d": "2034-01-17", "cf": 4165.0}]}, {"emisor": "YPF 2035", "ticker": "YM44O", "md_static": 6.3027, "tir_static": 0.085841, "cupon": 0.0755, "precio_static": 0.9626, "vn_min": 100, "amort": "Bullet", "ley": "NY", "calif": "AAA (Arg)", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2027-06-18", "cf": 566.25}, {"d": "2027-12-18", "cf": 377.5}, {"d": "2028-06-18", "cf": 377.5}, {"d": "2028-12-18", "cf": 377.5}, {"d": "2029-06-18", "cf": 377.5}, {"d": "2029-12-18", "cf": 377.5}, {"d": "2030-06-18", "cf": 377.5}, {"d": "2030-12-18", "cf": 377.5}, {"d": "2031-06-18", "cf": 377.5}, {"d": "2031-12-18", "cf": 377.5}, {"d": "2032-06-18", "cf": 377.5}, {"d": "2032-12-18", "cf": 377.5}, {"d": "2033-06-18", "cf": 377.5}, {"d": "2033-12-18", "cf": 377.5}, {"d": "2034-06-18", "cf": 377.5}, {"d": "2034-12-18", "cf": 377.5}, {"d": "2035-06-18", "cf": 10377.5}]}, {"emisor": "Irsa 2028", "ticker": "IRCFO", "md_static": 1.1186, "tir_static": 0.044569, "cupon": 0.0875, "precio_static": 0.5169, "vn_min": 1, "amort": "Sinkable", "ley": "NY", "calif": "AAA (Arg)", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-06-22", "cf": 2034.38}, {"d": "2026-12-22", "cf": 207.81}, {"d": "2027-06-22", "cf": 1957.81}, {"d": "2027-12-22", "cf": 131.25}, {"d": "2028-06-22", "cf": 3131.25}]}, {"emisor": "Irsa 2035", "ticker": "IRCPO", "md_static": 5.5904, "tir_static": 0.084778, "cupon": 0.08, "precio_static": 0.99665, "vn_min": 1, "amort": "Sinkable", "ley": "NY", "calif": "AAA (Arg)", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-03-31", "cf": 400.0}, {"d": "2026-09-30", "cf": 400.0}, {"d": "2027-03-31", "cf": 400.0}, {"d": "2027-09-30", "cf": 400.0}, {"d": "2028-03-31", "cf": 400.0}, {"d": "2028-09-30", "cf": 400.0}, {"d": "2029-03-31", "cf": 400.0}, {"d": "2029-09-30", "cf": 400.0}, {"d": "2030-03-31", "cf": 400.0}, {"d": "2030-09-30", "cf": 400.0}, {"d": "2031-03-31", "cf": 400.0}, {"d": "2031-09-30", "cf": 400.0}, {"d": "2032-03-31", "cf": 400.0}, {"d": "2032-09-30", "cf": 400.0}, {"d": "2033-03-31", "cf": 3700.0}, {"d": "2033-09-30", "cf": 268.0}, {"d": "2034-03-31", "cf": 3568.0}, {"d": "2034-09-30", "cf": 136.0}, {"d": "2035-03-31", "cf": 3536.0}]}, {"emisor": "Vista Oil & Gas 2031", "ticker": "VSCRO", "md_static": 3.3871, "tir_static": 0.066697, "cupon": 0.0765, "precio_static": 1.04725, "vn_min": 1, "amort": "Sinkable", "ley": "ARG", "calif": "AAA (Arg)", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-04-10", "cf": 381.45}, {"d": "2026-10-10", "cf": 383.55}, {"d": "2027-04-10", "cf": 381.45}, {"d": "2027-10-10", "cf": 383.55}, {"d": "2028-04-10", "cf": 383.55}, {"d": "2028-10-10", "cf": 383.55}, {"d": "2029-04-10", "cf": 381.45}, {"d": "2029-10-10", "cf": 3683.55}, {"d": "2030-04-10", "cf": 255.57}, {"d": "2030-10-10", "cf": 3556.98}, {"d": "2031-04-10", "cf": 129.69}, {"d": "2031-10-10", "cf": 3530.41}]}, {"emisor": "Vista Oil & Gas 2033", "ticker": "VSCVO", "md_static": 4.362, "tir_static": 0.080425, "cupon": 0.085, "precio_static": 1.067125, "vn_min": 1000, "amort": "Sinkable", "ley": "NY", "calif": "AAA (Arg)", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2026-06-10", "cf": 425.0}, {"d": "2026-12-10", "cf": 425.0}, {"d": "2027-06-10", "cf": 425.0}, {"d": "2027-12-10", "cf": 425.0}, {"d": "2028-06-10", "cf": 425.0}, {"d": "2028-12-10", "cf": 425.0}, {"d": "2029-06-10", "cf": 425.0}, {"d": "2029-12-10", "cf": 425.0}, {"d": "2030-06-10", "cf": 425.0}, {"d": "2030-12-10", "cf": 425.0}, {"d": "2031-06-10", "cf": 3725.0}, {"d": "2031-12-10", "cf": 284.75}, {"d": "2032-06-10", "cf": 3584.75}, {"d": "2032-12-10", "cf": 144.5}, {"d": "2033-06-10", "cf": 3544.5}]}, {"emisor": "Vista Oil & Gas 2035", "ticker": "VSCTO", "md_static": 5.8829, "tir_static": 0.083913, "cupon": 0.0763, "precio_static": 1.00175, "vn_min": 10000, "amort": "Sinkable", "ley": "NY", "calif": "AAA (Arg)", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-06-10", "cf": 380.21}, {"d": "2026-12-10", "cf": 382.29}, {"d": "2027-06-10", "cf": 380.21}, {"d": "2027-12-10", "cf": 382.29}, {"d": "2028-06-10", "cf": 382.29}, {"d": "2028-12-10", "cf": 382.29}, {"d": "2029-06-10", "cf": 380.21}, {"d": "2029-12-10", "cf": 382.29}, {"d": "2030-06-10", "cf": 380.21}, {"d": "2030-12-10", "cf": 382.29}, {"d": "2031-06-10", "cf": 380.21}, {"d": "2031-12-10", "cf": 382.29}, {"d": "2032-06-10", "cf": 382.29}, {"d": "2032-12-10", "cf": 382.29}, {"d": "2033-06-10", "cf": 380.21}, {"d": "2033-12-10", "cf": 3682.29}, {"d": "2034-06-10", "cf": 254.74}, {"d": "2034-12-10", "cf": 3556.14}, {"d": "2035-06-10", "cf": 129.27}, {"d": "2035-12-10", "cf": 3529.98}]}, {"emisor": "Vista Oil & Gas 2038", "ticker": "VSCXO", "md_static": 7.0903, "tir_static": 0.087978, "cupon": 0.07875, "precio_static": 0.9613, "vn_min": 1000, "amort": "Sinkable", "ley": "NY", "calif": "AAA (Arg)", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2026-10-08", "cf": 393.75}, {"d": "2027-04-08", "cf": 393.75}, {"d": "2027-10-08", "cf": 393.75}, {"d": "2028-04-08", "cf": 393.75}, {"d": "2028-10-08", "cf": 393.75}, {"d": "2029-04-08", "cf": 393.75}, {"d": "2029-10-08", "cf": 393.75}, {"d": "2030-04-08", "cf": 393.75}, {"d": "2030-10-08", "cf": 393.75}, {"d": "2031-04-08", "cf": 393.75}, {"d": "2031-10-08", "cf": 393.75}, {"d": "2032-04-08", "cf": 393.75}, {"d": "2032-10-08", "cf": 393.75}, {"d": "2033-04-08", "cf": 393.75}, {"d": "2033-10-08", "cf": 393.75}, {"d": "2034-04-08", "cf": 393.75}, {"d": "2034-10-08", "cf": 393.75}, {"d": "2035-04-08", "cf": 393.75}, {"d": "2035-10-08", "cf": 393.75}, {"d": "2036-04-08", "cf": 3693.75}, {"d": "2036-10-08", "cf": 263.81}, {"d": "2037-04-08", "cf": 3563.81}, {"d": "2037-10-08", "cf": 133.88}, {"d": "2038-04-08", "cf": 3533.88}]}, {"emisor": "YPF Energía Eléctrica 2032", "ticker": "YFCJO", "md_static": 4.0994, "tir_static": 0.079109, "cupon": 0.07875, "precio_static": 1.014125, "vn_min": 1000, "amort": "Sinkable", "ley": "NY", "calif": "AAA (Arg)", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2026-04-16", "cf": 393.75}, {"d": "2026-10-16", "cf": 393.75}, {"d": "2027-04-16", "cf": 393.75}, {"d": "2027-10-16", "cf": 393.75}, {"d": "2028-04-16", "cf": 393.75}, {"d": "2028-10-16", "cf": 393.75}, {"d": "2029-04-16", "cf": 393.75}, {"d": "2029-10-16", "cf": 393.75}, {"d": "2030-04-16", "cf": 393.75}, {"d": "2030-10-16", "cf": 3693.75}, {"d": "2031-04-16", "cf": 263.81}, {"d": "2031-10-16", "cf": 3563.81}, {"d": "2032-04-16", "cf": 133.88}, {"d": "2032-10-16", "cf": 3533.88}]}, {"emisor": "Edenor 2030", "ticker": "DNC7O", "md_static": 2.5233, "tir_static": 0.128024, "cupon": 0.0975, "precio_static": 0.947125, "vn_min": 1000, "amort": "Sinkable", "ley": "NY", "calif": "AA- (Arg)", "pos": "Underweight", "is_fci": false, "cf": [{"d": "2026-04-24", "cf": 487.5}, {"d": "2026-10-24", "cf": 487.5}, {"d": "2027-04-24", "cf": 487.5}, {"d": "2027-10-24", "cf": 487.5}, {"d": "2028-04-24", "cf": 487.5}, {"d": "2028-10-24", "cf": 3820.5}, {"d": "2029-04-24", "cf": 325.02}, {"d": "2029-10-24", "cf": 3658.02}, {"d": "2030-04-24", "cf": 162.53}, {"d": "2030-10-24", "cf": 3496.53}]}, {"emisor": "Edenor 2033", "ticker": "DNCAO", "md_static": 4.1518, "tir_static": 0.148974, "cupon": 0.095, "precio_static": 0.83015, "vn_min": 100, "amort": "Sinkable", "ley": "NY", "calif": "AA- (Arg)", "pos": "Underweight", "is_fci": false, "cf": [{"d": "2026-10-28", "cf": 475.0}, {"d": "2027-04-28", "cf": 475.0}, {"d": "2027-10-28", "cf": 475.0}, {"d": "2028-04-28", "cf": 475.0}, {"d": "2028-10-28", "cf": 475.0}, {"d": "2029-04-28", "cf": 475.0}, {"d": "2029-10-28", "cf": 475.0}, {"d": "2030-04-28", "cf": 475.0}, {"d": "2030-10-28", "cf": 475.0}, {"d": "2031-04-28", "cf": 3808.0}, {"d": "2031-10-28", "cf": 316.68}, {"d": "2032-04-28", "cf": 3649.68}, {"d": "2032-10-28", "cf": 158.37}, {"d": "2033-04-28", "cf": 3492.37}]}, {"emisor": "PlusPetrol 2031", "ticker": "PLC5O", "md_static": 3.8393, "tir_static": 0.071339, "cupon": 0.08125, "precio_static": 1.045, "vn_min": 1000, "amort": "Bullet", "ley": "NY", "calif": "AAA (Arg)", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-05-18", "cf": 406.25}, {"d": "2026-11-18", "cf": 406.25}, {"d": "2027-05-18", "cf": 406.25}, {"d": "2027-11-18", "cf": 406.25}, {"d": "2028-05-18", "cf": 406.25}, {"d": "2028-11-18", "cf": 406.25}, {"d": "2029-05-18", "cf": 406.25}, {"d": "2029-11-18", "cf": 406.25}, {"d": "2030-05-18", "cf": 406.25}, {"d": "2030-11-18", "cf": 406.25}, {"d": "2031-05-18", "cf": 10406.25}]}, {"emisor": "PlusPetrol 2032", "ticker": "PLC4O", "md_static": 4.5233, "tir_static": 0.079667, "cupon": 0.085, "precio_static": 1.030125, "vn_min": 1000, "amort": "Bullet", "ley": "NY", "calif": "AAA (Arg)", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2025-11-30", "cf": 425.0}, {"d": "2026-05-30", "cf": 425.0}, {"d": "2026-11-30", "cf": 425.0}, {"d": "2027-05-30", "cf": 425.0}, {"d": "2027-11-30", "cf": 425.0}, {"d": "2028-05-30", "cf": 425.0}, {"d": "2028-11-30", "cf": 425.0}, {"d": "2029-05-30", "cf": 425.0}, {"d": "2029-11-30", "cf": 425.0}, {"d": "2030-05-30", "cf": 425.0}, {"d": "2030-11-30", "cf": 425.0}, {"d": "2031-05-30", "cf": 425.0}, {"d": "2031-11-30", "cf": 425.0}, {"d": "2032-05-30", "cf": 10425.0}]}, {"emisor": "PlusPetrol 2037", "ticker": "PLC7O", "md_static": 6.8335, "tir_static": 0.08306, "cupon": 0.0755, "precio_static": 0.991125, "vn_min": 1000, "amort": "Sinkable", "ley": "NY", "calif": "AAA (Arg)", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2027-03-30", "cf": 566.25}, {"d": "2027-09-30", "cf": 377.5}, {"d": "2028-03-30", "cf": 377.5}, {"d": "2028-09-30", "cf": 377.5}, {"d": "2029-03-30", "cf": 377.5}, {"d": "2029-09-30", "cf": 377.5}, {"d": "2030-03-30", "cf": 377.5}, {"d": "2030-09-30", "cf": 377.5}, {"d": "2031-03-30", "cf": 377.5}, {"d": "2031-09-30", "cf": 377.5}, {"d": "2032-03-30", "cf": 377.5}, {"d": "2032-09-30", "cf": 377.5}, {"d": "2033-03-30", "cf": 377.5}, {"d": "2033-09-30", "cf": 377.5}, {"d": "2034-03-30", "cf": 377.5}, {"d": "2034-09-30", "cf": 377.5}, {"d": "2035-03-30", "cf": 377.5}, {"d": "2035-09-30", "cf": 3677.5}, {"d": "2036-03-30", "cf": 252.93}, {"d": "2036-09-30", "cf": 3552.93}, {"d": "2037-03-30", "cf": 128.35}, {"d": "2037-09-30", "cf": 3528.35}]}, {"emisor": "PAE 2029", "ticker": "PN35O", "md_static": 2.5892, "tir_static": 0.058851, "cupon": 0.07, "precio_static": 1.043, "vn_min": 1, "amort": "Bullet", "ley": "ARG", "calif": "AAA (Arg)", "pos": "Underweight", "is_fci": false, "cf": [{"d": "2026-03-27", "cf": 347.12}, {"d": "2026-09-27", "cf": 352.88}, {"d": "2027-03-27", "cf": 347.12}, {"d": "2027-09-27", "cf": 352.88}, {"d": "2028-03-27", "cf": 347.12}, {"d": "2028-09-27", "cf": 352.88}, {"d": "2029-03-27", "cf": 347.12}, {"d": "2029-09-27", "cf": 10352.88}]}, {"emisor": "PAE 2032", "ticker": "PNXCO", "md_static": 3.777, "tir_static": 0.060143, "cupon": 0.085, "precio_static": 1.1055, "vn_min": 1000, "amort": "Sinkable", "ley": "NY", "calif": "AAA (Arg)", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-04-30", "cf": 425.0}, {"d": "2026-10-30", "cf": 425.0}, {"d": "2027-04-30", "cf": 425.0}, {"d": "2027-10-30", "cf": 425.0}, {"d": "2028-04-30", "cf": 425.0}, {"d": "2028-10-30", "cf": 425.0}, {"d": "2029-04-30", "cf": 425.0}, {"d": "2029-10-30", "cf": 425.0}, {"d": "2030-04-30", "cf": 3758.33}, {"d": "2030-10-30", "cf": 283.33}, {"d": "2031-04-30", "cf": 3616.66}, {"d": "2031-10-30", "cf": 141.67}, {"d": "2032-04-30", "cf": 3475.02}]}, {"emisor": "PAE 2037", "ticker": "PN43O", "md_static": 6.5765, "tir_static": 0.072733, "cupon": 0.0775, "precio_static": 1.06875, "vn_min": 1000, "amort": "Sinkable", "ley": "NY", "calif": "AAA (Arg)", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-07-15", "cf": 387.5}, {"d": "2027-01-15", "cf": 387.5}, {"d": "2027-07-15", "cf": 387.5}, {"d": "2028-01-15", "cf": 387.5}, {"d": "2028-07-15", "cf": 387.5}, {"d": "2029-01-15", "cf": 387.5}, {"d": "2029-07-15", "cf": 387.5}, {"d": "2030-01-15", "cf": 387.5}, {"d": "2030-07-15", "cf": 387.5}, {"d": "2031-01-15", "cf": 387.5}, {"d": "2031-07-15", "cf": 387.5}, {"d": "2032-01-15", "cf": 387.5}, {"d": "2032-07-15", "cf": 387.5}, {"d": "2033-01-15", "cf": 387.5}, {"d": "2033-07-15", "cf": 387.5}, {"d": "2034-01-15", "cf": 387.5}, {"d": "2034-07-15", "cf": 387.5}, {"d": "2035-01-15", "cf": 3687.5}, {"d": "2035-07-15", "cf": 259.63}, {"d": "2036-01-15", "cf": 3559.63}, {"d": "2036-07-15", "cf": 131.75}, {"d": "2037-01-15", "cf": 3531.75}]}, {"emisor": "MSU Energy 2030", "ticker": "RUCDO", "md_static": 2.8879, "tir_static": 0.097226, "cupon": 0.098, "precio_static": 1.05475, "vn_min": 1, "amort": "Sinkable", "ley": "NY", "calif": "AA- (Arg)", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2025-06-05", "cf": 487.5}, {"d": "2025-12-05", "cf": 487.5}, {"d": "2026-06-05", "cf": 487.5}, {"d": "2026-12-05", "cf": 487.5}, {"d": "2027-06-05", "cf": 487.5}, {"d": "2027-12-05", "cf": 487.5}, {"d": "2028-06-05", "cf": 487.5}, {"d": "2028-12-05", "cf": 2237.5}, {"d": "2029-06-05", "cf": 402.19}, {"d": "2029-12-05", "cf": 2152.19}, {"d": "2030-06-05", "cf": 316.88}, {"d": "2030-12-05", "cf": 6816.88}]}, {"emisor": "VMOS 2030", "ticker": "VMC1O", "md_static": 3.3815, "tir_static": 0.07106, "cupon": 0.0625, "precio_static": 0.9891, "vn_min": 1, "amort": "Bullet", "ley": "ARG", "calif": "AAA (Arg)", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2027-03-22", "cf": 309.93}, {"d": "2027-06-22", "cf": 157.53}, {"d": "2027-09-22", "cf": 157.53}, {"d": "2027-12-22", "cf": 155.82}, {"d": "2028-03-22", "cf": 155.82}, {"d": "2028-06-22", "cf": 157.53}, {"d": "2028-09-22", "cf": 157.53}, {"d": "2028-12-22", "cf": 155.82}, {"d": "2029-03-22", "cf": 154.11}, {"d": "2029-06-22", "cf": 157.53}, {"d": "2029-09-22", "cf": 157.53}, {"d": "2029-12-22", "cf": 155.82}, {"d": "2030-03-22", "cf": 154.11}, {"d": "2030-06-22", "cf": 157.53}, {"d": "2030-09-22", "cf": 10157.53}]}, {"emisor": "FCI Balanz Dólar Corto Plazo", "ticker": "ESTRA1A", "md_static": 0.7, "tir_static": 0.036, "cupon": "-", "precio_static": 1.0, "vn_min": 100, "amort": "FCI (24hs.)", "ley": "ARG", "calif": "AA (Arg)", "pos": "Overweight", "is_fci": true, "cf": []}, {"emisor": "FCI Balanz Corporativo USD", "ticker": "BAHUSDA", "md_static": 2.6, "tir_static": 0.065, "cupon": "-", "precio_static": 1.0, "vn_min": 100, "amort": "FCI (24hs.)", "ley": "ARG", "calif": "AA (Arg)", "pos": "Overweight", "is_fci": true, "cf": []}, {"emisor": "FCI Balanz LATAM MEP", "ticker": "ESTRA3A", "md_static": 3.1, "tir_static": 0.061, "cupon": "-", "precio_static": 1.0, "vn_min": 100, "amort": "FCI (24hs.)", "ley": "ARG", "calif": "AAA (Arg)", "pos": "Overweight", "is_fci": true, "cf": []}], "sobs": [{"emisor": "Bopreal S1 - Strip A", "ticker": "BPA7D", "md_static": 0.6623, "tir_static": 0.007349, "cupon": 0.05, "precio_static": 1.0325, "vn_min": 1, "amort": "Bullet", "ley": "ARG", "rescate": "30/04/2025", "pos": "Underweight", "is_fci": false, "cf": [{"d": "2026-04-30", "cf": 250.0}, {"d": "2026-10-31", "cf": 250.0}, {"d": "2027-04-30", "cf": 5250.0}, {"d": "2027-10-31", "cf": 5125.0}]}, {"emisor": "Bopreal S1 - Strip B", "ticker": "BPB7D", "md_static": 0.6623, "tir_static": 0.00698, "cupon": 0.05, "precio_static": 1.03275, "vn_min": 1, "amort": "Bullet", "ley": "ARG", "rescate": "30/04/2026", "pos": "Underweight", "is_fci": false, "cf": [{"d": "2026-04-30", "cf": 250.0}, {"d": "2026-10-31", "cf": 250.0}, {"d": "2027-04-30", "cf": 5250.0}, {"d": "2027-10-31", "cf": 5125.0}]}, {"emisor": "Bopreal S1 - Strip C", "ticker": "BPC7D", "md_static": 0.6625, "tir_static": 0.003295, "cupon": 0.05, "precio_static": 1.03525, "vn_min": 1, "amort": "Bullet", "ley": "ARG", "rescate": "30/04/2027", "pos": "Underweight", "is_fci": false, "cf": [{"d": "2026-04-30", "cf": 250.0}, {"d": "2026-10-31", "cf": 250.0}, {"d": "2027-04-30", "cf": 5250.0}, {"d": "2027-10-31", "cf": 5125.0}]}, {"emisor": "Bopreal S1 - Strip D", "ticker": "BPD7D", "md_static": 0.6624, "tir_static": 0.00495, "cupon": 0.05, "precio_static": 1.034125, "vn_min": 1, "amort": "Bullet", "ley": "ARG", "rescate": "-", "pos": "Underweight", "is_fci": false, "cf": [{"d": "2026-04-30", "cf": 250.0}, {"d": "2026-10-31", "cf": 250.0}, {"d": "2027-04-30", "cf": 5250.0}, {"d": "2027-10-31", "cf": 5125.0}]}, {"emisor": "Bonar 27", "ticker": "AO27D", "md_static": 0.8858, "tir_static": 0.041181, "cupon": 0.06, "precio_static": 1.022875, "vn_min": 1, "amort": "Bullet", "ley": "ARG", "rescate": "-", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2026-03-31", "cf": 56.67}, {"d": "2026-04-30", "cf": 50.0}, {"d": "2026-05-29", "cf": 48.33}, {"d": "2026-06-30", "cf": 51.67}, {"d": "2026-07-31", "cf": 50.0}, {"d": "2026-08-31", "cf": 50.0}, {"d": "2026-09-30", "cf": 50.0}, {"d": "2026-10-30", "cf": 50.0}, {"d": "2026-11-30", "cf": 50.0}, {"d": "2026-12-30", "cf": 50.0}, {"d": "2027-01-29", "cf": 48.33}, {"d": "2027-02-26", "cf": 45.0}, {"d": "2027-03-31", "cf": 58.33}, {"d": "2027-04-30", "cf": 50.0}, {"d": "2027-05-31", "cf": 50.0}, {"d": "2027-06-30", "cf": 50.0}, {"d": "2027-07-30", "cf": 50.0}, {"d": "2027-08-31", "cf": 50.0}, {"d": "2027-09-30", "cf": 50.0}, {"d": "2027-10-29", "cf": 10048.33}]}, {"emisor": "Bonar 28", "ticker": "AO28D", "md_static": 1.791, "tir_static": 0.205602, "cupon": 0.06, "precio_static": 0.799875, "vn_min": 1, "amort": "Bullet", "ley": "ARG", "rescate": "-", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2026-04-30", "cf": 50.0}, {"d": "2026-05-29", "cf": 48.33}, {"d": "2026-06-30", "cf": 51.67}, {"d": "2026-07-31", "cf": 50.0}, {"d": "2026-08-31", "cf": 50.0}, {"d": "2026-09-30", "cf": 50.0}, {"d": "2026-10-30", "cf": 50.0}, {"d": "2026-11-30", "cf": 50.0}, {"d": "2026-12-30", "cf": 50.0}, {"d": "2027-01-29", "cf": 48.33}, {"d": "2027-02-26", "cf": 45.0}, {"d": "2027-03-31", "cf": 58.33}, {"d": "2027-04-30", "cf": 50.0}, {"d": "2027-05-31", "cf": 50.0}, {"d": "2027-06-30", "cf": 50.0}, {"d": "2027-07-30", "cf": 50.0}, {"d": "2027-08-31", "cf": 50.0}, {"d": "2027-09-30", "cf": 50.0}, {"d": "2027-10-29", "cf": 48.33}, {"d": "2027-11-30", "cf": 51.67}, {"d": "2027-12-30", "cf": 50.0}, {"d": "2028-01-31", "cf": 50.0}, {"d": "2028-02-29", "cf": 48.33}, {"d": "2028-03-31", "cf": 50.0}, {"d": "2028-04-28", "cf": 46.67}, {"d": "2028-05-31", "cf": 55.0}, {"d": "2028-06-30", "cf": 50.0}, {"d": "2028-07-31", "cf": 50.0}, {"d": "2028-08-31", "cf": 50.0}, {"d": "2028-09-29", "cf": 48.33}, {"d": "2028-10-31", "cf": 10053.33}]}, {"emisor": "Bopreal S4", "ticker": "BPA8D", "md_static": 1.8717, "tir_static": 0.126763, "cupon": 0.03, "precio_static": 0.84775, "vn_min": 100, "amort": "Bullet", "ley": "ARG", "rescate": "Parcial 30/4/28", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-04-30", "cf": 150.0}, {"d": "2026-10-31", "cf": 150.0}, {"d": "2027-04-30", "cf": 150.0}, {"d": "2027-10-31", "cf": 150.0}, {"d": "2028-04-30", "cf": 150.0}, {"d": "2028-10-31", "cf": 10150.0}]}, {"emisor": "Bopreal S4", "ticker": "BPB8D", "md_static": 1.8702, "tir_static": 0.146395, "cupon": 0.03, "precio_static": 0.820825, "vn_min": 100, "amort": "Bullet", "ley": "ARG", "rescate": "-", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-04-30", "cf": 150.0}, {"d": "2026-10-31", "cf": 150.0}, {"d": "2027-04-30", "cf": 150.0}, {"d": "2027-10-31", "cf": 150.0}, {"d": "2028-04-30", "cf": 150.0}, {"d": "2028-10-31", "cf": 10150.0}]}, {"emisor": "Bonar 29N", "ticker": "AN29D", "md_static": 2.6008, "tir_static": 0.214575, "cupon": 0.065, "precio_static": 0.731025, "vn_min": 1, "amort": "Bullet", "ley": "ARG", "rescate": "-", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2026-05-30", "cf": 303.33}, {"d": "2026-11-30", "cf": 325.0}, {"d": "2027-05-30", "cf": 325.0}, {"d": "2027-11-30", "cf": 325.0}, {"d": "2028-05-30", "cf": 325.0}, {"d": "2028-11-30", "cf": 325.0}, {"d": "2029-05-30", "cf": 325.0}, {"d": "2029-11-30", "cf": 10325.0}]}, {"emisor": "Bonar 30", "ticker": "AL30D", "md_static": 1.645, "tir_static": 0.172298, "cupon": 0.0075, "precio_static": 0.499315, "vn_min": 1, "amort": "Sinkable", "ley": "ARG", "rescate": "-", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-07-09", "cf": 827.0}, {"d": "2027-01-09", "cf": 824.0}, {"d": "2027-07-09", "cf": 821.0}, {"d": "2028-01-09", "cf": 842.0}, {"d": "2028-07-09", "cf": 835.0}, {"d": "2029-01-09", "cf": 828.0}, {"d": "2029-07-09", "cf": 821.0}, {"d": "2030-01-09", "cf": 814.0}, {"d": "2030-07-09", "cf": 807.0}]}, {"emisor": "Bonar 35", "ticker": "AL35D", "md_static": 5.0182, "tir_static": 0.147473, "cupon": 0.0413, "precio_static": 0.635775, "vn_min": 1, "amort": "Sinkable", "ley": "ARG", "rescate": "-", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-07-09", "cf": 206.25}, {"d": "2027-01-09", "cf": 206.25}, {"d": "2027-07-09", "cf": 206.25}, {"d": "2028-01-09", "cf": 237.5}, {"d": "2028-07-09", "cf": 237.5}, {"d": "2029-01-09", "cf": 250.0}, {"d": "2029-07-09", "cf": 250.0}, {"d": "2030-01-09", "cf": 250.0}, {"d": "2030-07-09", "cf": 250.0}, {"d": "2031-01-09", "cf": 1250.0}, {"d": "2031-07-09", "cf": 1225.0}, {"d": "2032-01-09", "cf": 1200.0}, {"d": "2032-07-09", "cf": 1175.0}, {"d": "2033-01-09", "cf": 1150.0}, {"d": "2033-07-09", "cf": 1125.0}, {"d": "2034-01-09", "cf": 1100.0}, {"d": "2034-07-09", "cf": 1075.0}, {"d": "2035-01-09", "cf": 1050.0}, {"d": "2035-07-09", "cf": 1025.0}]}, {"emisor": "Bonar 38", "ticker": "AE38D", "md_static": 3.9704, "tir_static": 0.157802, "cupon": 0.05, "precio_static": 0.664275, "vn_min": 1, "amort": "Sinkable", "ley": "ARG", "rescate": "-", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2026-07-09", "cf": 250.0}, {"d": "2027-01-09", "cf": 250.0}, {"d": "2027-07-09", "cf": 704.54}, {"d": "2028-01-09", "cf": 693.18}, {"d": "2028-07-09", "cf": 681.81}, {"d": "2029-01-09", "cf": 670.45}, {"d": "2029-07-09", "cf": 659.09}, {"d": "2030-01-09", "cf": 647.72}, {"d": "2030-07-09", "cf": 636.36}, {"d": "2031-01-09", "cf": 625.0}, {"d": "2031-07-09", "cf": 613.63}, {"d": "2032-01-09", "cf": 602.27}, {"d": "2032-07-09", "cf": 590.91}, {"d": "2033-01-09", "cf": 579.54}, {"d": "2033-07-09", "cf": 568.18}, {"d": "2034-01-09", "cf": 556.81}, {"d": "2034-07-09", "cf": 545.45}, {"d": "2035-01-09", "cf": 534.09}, {"d": "2035-07-09", "cf": 522.72}, {"d": "2036-01-09", "cf": 511.36}, {"d": "2036-07-09", "cf": 500.0}, {"d": "2037-01-09", "cf": 488.63}, {"d": "2037-07-09", "cf": 477.27}, {"d": "2038-01-09", "cf": 466.03}]}, {"emisor": "Bonar 41", "ticker": "AL41D", "md_static": 5.1708, "tir_static": 0.14362, "cupon": 0.035, "precio_static": 0.597075, "vn_min": 1, "amort": "Sinkable", "ley": "ARG", "rescate": "-", "pos": "Overweight", "is_fci": false, "cf": [{"d": "2026-07-09", "cf": 175.0}, {"d": "2027-01-09", "cf": 175.0}, {"d": "2027-07-09", "cf": 175.0}, {"d": "2028-01-09", "cf": 532.14}, {"d": "2028-07-09", "cf": 525.89}, {"d": "2029-01-09", "cf": 519.64}, {"d": "2029-07-09", "cf": 513.39}, {"d": "2030-01-09", "cf": 566.07}, {"d": "2030-07-09", "cf": 557.36}, {"d": "2031-01-09", "cf": 548.66}, {"d": "2031-07-09", "cf": 539.95}, {"d": "2032-01-09", "cf": 531.25}, {"d": "2032-07-09", "cf": 522.54}, {"d": "2033-01-09", "cf": 513.84}, {"d": "2033-07-09", "cf": 505.13}, {"d": "2034-01-09", "cf": 496.43}, {"d": "2034-07-09", "cf": 487.72}, {"d": "2035-01-09", "cf": 479.02}, {"d": "2035-07-09", "cf": 470.31}, {"d": "2036-01-09", "cf": 461.61}, {"d": "2036-07-09", "cf": 452.9}, {"d": "2037-01-09", "cf": 444.19}, {"d": "2037-07-09", "cf": 435.49}, {"d": "2038-01-09", "cf": 426.78}, {"d": "2038-07-09", "cf": 418.08}, {"d": "2039-01-09", "cf": 409.37}, {"d": "2039-07-09", "cf": 400.67}, {"d": "2040-01-09", "cf": 391.96}, {"d": "2040-07-09", "cf": 383.26}, {"d": "2041-01-09", "cf": 374.55}, {"d": "2041-07-09", "cf": 365.93}]}, {"emisor": "Global 30", "ticker": "GD30D", "md_static": 1.6718, "tir_static": 0.147944, "cupon": 0.0075, "precio_static": 0.5172, "vn_min": 1, "amort": "Sinkable", "ley": "NY", "rescate": "-", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-07-09", "cf": 827.0}, {"d": "2027-01-09", "cf": 824.0}, {"d": "2027-07-09", "cf": 821.0}, {"d": "2028-01-09", "cf": 842.0}, {"d": "2028-07-09", "cf": 835.0}, {"d": "2029-01-09", "cf": 828.0}, {"d": "2029-07-09", "cf": 821.0}, {"d": "2030-01-09", "cf": 814.0}, {"d": "2030-07-09", "cf": 807.0}]}, {"emisor": "Global 35", "ticker": "GD35D", "md_static": 5.0728, "tir_static": 0.134934, "cupon": 0.0413, "precio_static": 0.67225, "vn_min": 1, "amort": "Sinkable", "ley": "NY", "rescate": "-", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-07-09", "cf": 206.25}, {"d": "2027-01-09", "cf": 206.25}, {"d": "2027-07-09", "cf": 206.25}, {"d": "2028-01-09", "cf": 237.5}, {"d": "2028-07-09", "cf": 237.5}, {"d": "2029-01-09", "cf": 250.0}, {"d": "2029-07-09", "cf": 250.0}, {"d": "2030-01-09", "cf": 250.0}, {"d": "2030-07-09", "cf": 250.0}, {"d": "2031-01-09", "cf": 1250.0}, {"d": "2031-07-09", "cf": 1225.0}, {"d": "2032-01-09", "cf": 1200.0}, {"d": "2032-07-09", "cf": 1175.0}, {"d": "2033-01-09", "cf": 1150.0}, {"d": "2033-07-09", "cf": 1125.0}, {"d": "2034-01-09", "cf": 1100.0}, {"d": "2034-07-09", "cf": 1075.0}, {"d": "2035-01-09", "cf": 1050.0}, {"d": "2035-07-09", "cf": 1025.0}]}, {"emisor": "Global 38", "ticker": "GD38D", "md_static": 4.1449, "tir_static": 0.134749, "cupon": 0.05, "precio_static": 0.721, "vn_min": 1, "amort": "Sinkable", "ley": "NY", "rescate": "-", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-07-09", "cf": 250.0}, {"d": "2027-01-09", "cf": 250.0}, {"d": "2027-07-09", "cf": 704.54}, {"d": "2028-01-09", "cf": 693.18}, {"d": "2028-07-09", "cf": 681.81}, {"d": "2029-01-09", "cf": 670.45}, {"d": "2029-07-09", "cf": 659.09}, {"d": "2030-01-09", "cf": 647.72}, {"d": "2030-07-09", "cf": 636.36}, {"d": "2031-01-09", "cf": 625.0}, {"d": "2031-07-09", "cf": 613.63}, {"d": "2032-01-09", "cf": 602.27}, {"d": "2032-07-09", "cf": 590.91}, {"d": "2033-01-09", "cf": 579.54}, {"d": "2033-07-09", "cf": 568.18}, {"d": "2034-01-09", "cf": 556.81}, {"d": "2034-07-09", "cf": 545.45}, {"d": "2035-01-09", "cf": 534.09}, {"d": "2035-07-09", "cf": 522.72}, {"d": "2036-01-09", "cf": 511.36}, {"d": "2036-07-09", "cf": 500.0}, {"d": "2037-01-09", "cf": 488.63}, {"d": "2037-07-09", "cf": 477.27}, {"d": "2038-01-09", "cf": 466.03}]}, {"emisor": "Global 41", "ticker": "GD41D", "md_static": 5.3337, "tir_static": 0.129752, "cupon": 0.035, "precio_static": 0.6368, "vn_min": 1, "amort": "Sinkable", "ley": "NY", "rescate": "-", "pos": "Neutral", "is_fci": false, "cf": [{"d": "2026-07-09", "cf": 175.0}, {"d": "2027-01-09", "cf": 175.0}, {"d": "2027-07-09", "cf": 175.0}, {"d": "2028-01-09", "cf": 532.14}, {"d": "2028-07-09", "cf": 525.89}, {"d": "2029-01-09", "cf": 519.64}, {"d": "2029-07-09", "cf": 513.39}, {"d": "2030-01-09", "cf": 566.07}, {"d": "2030-07-09", "cf": 557.36}, {"d": "2031-01-09", "cf": 548.66}, {"d": "2031-07-09", "cf": 539.95}, {"d": "2032-01-09", "cf": 531.25}, {"d": "2032-07-09", "cf": 522.54}, {"d": "2033-01-09", "cf": 513.84}, {"d": "2033-07-09", "cf": 505.13}, {"d": "2034-01-09", "cf": 496.43}, {"d": "2034-07-09", "cf": 487.72}, {"d": "2035-01-09", "cf": 479.02}, {"d": "2035-07-09", "cf": 470.31}, {"d": "2036-01-09", "cf": 461.61}, {"d": "2036-07-09", "cf": 452.9}, {"d": "2037-01-09", "cf": 444.19}, {"d": "2037-07-09", "cf": 435.49}, {"d": "2038-01-09", "cf": 426.78}, {"d": "2038-07-09", "cf": 418.08}, {"d": "2039-01-09", "cf": 409.37}, {"d": "2039-07-09", "cf": 400.67}, {"d": "2040-01-09", "cf": 391.96}, {"d": "2040-07-09", "cf": 383.26}, {"d": "2041-01-09", "cf": 374.55}, {"d": "2041-07-09", "cf": 365.93}]}, {"emisor": "FCI Balanz Soberano", "ticker": "BCRDolarA", "md_static": 2.5, "tir_static": 0.174, "cupon": "-", "precio_static": 1.0, "vn_min": 100, "amort": "FCI (24hs.)", "ley": "ARG", "rescate": "-", "pos": "Overweight", "is_fci": true, "cf": []}], "fcis_off": [{"nombre": "Balanz Short Duration", "md": 0.89, "yield_cable": 0.0518, "calif": "A", "fee": 0.007}, {"nombre": "Barings Global", "md": 2.89, "yield_cable": 0.0781, "calif": "BB-", "fee": 0.006}, {"nombre": "Franklin High Yield", "md": 3.05, "yield_cable": 0.0807, "calif": "BB-", "fee": 0.004}, {"nombre": "Balanz LATAM", "md": 3.13, "yield_cable": 0.0731, "calif": "BB+", "fee": 0.01}, {"nombre": "SCHRODER ISF GLOBAL CREDIT", "md": 5.1, "yield_cable": 0.074, "calif": "A", "fee": 0.0055}, {"nombre": "PIMCO Income", "md": 7.36, "yield_cable": 0.0837, "calif": "AA-", "fee": 0.0065}], "tbills_fallback": {"date": "2026-12-04", "points": [{"plazo": "1mo", "dur": 0.0821917808219178, "yield": 0.0428}, {"plazo": "1.5mo", "dur": 0.1232876712328767, "yield": 0.043}, {"plazo": "2mo", "dur": 0.1643835616438356, "yield": 0.0434}, {"plazo": "3mo", "dur": 0.2465753424657534, "yield": 0.0434}, {"plazo": "4mo", "dur": 0.3287671232876712, "yield": 0.0444}, {"plazo": "6mo", "dur": 0.4931506849315068, "yield": 0.0451}, {"plazo": "1y", "dur": 1.0, "yield": 0.0467}, {"plazo": "2y", "dur": 2.0, "yield": 0.0479}, {"plazo": "3y", "dur": 3.0, "yield": 0.0481}, {"plazo": "5y", "dur": 5.0, "yield": 0.0485}, {"plazo": "7y", "dur": 7.0, "yield": 0.0491}, {"plazo": "10y", "dur": 10.0, "yield": 0.0501}]}};
+
+let state = {
+  canje: 0.0567,
+  settlementDate: null,
+  apiCorpsMap: {},
+  apiBondsMap: {},
+  liveFciMap: {},
+  ustPoints: [],
+  ustDate: "2026-12-04",
+  corpsComputed: [],
+  sobsComputed: [],
+  fcisOff: [],
+  regTbill: { a: 0.026, b: 0.0059 },
+  regCorp: { a: 0.0202, b: 0.049 },
+  regSob: { a: 0.0665, b: 0.0712 },
+  regBopreal: { a: 0.0, b: 0.0 },
+  regFciOff: { a: 0.0, b: 0.0 },
+  filters: {
+    corps: { pos: 'ALL', ley: 'ALL', sortKey: 'md', sortAsc: true },
+    sobs: { pos: 'ALL', ley: 'ALL', sortKey: 'md', sortAsc: true }
+  }
+};
+
+function getNextBusinessDay(date, daysToAdd) {
+  if (daysToAdd === undefined) daysToAdd = 1;
+  var d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  var added = 0;
+  while (added < daysToAdd) {
+    d.setDate(d.getDate() + 1);
+    var day = d.getDay();
+    if (day !== 0 && day !== 6) added++;
+  }
+  return d;
+}
+
+function parseISODate(str) {
+  var parts = String(str || '').split('-');
+  return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+}
+
+function formatDateAR(d) {
+  if (!d) return '--';
+  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function calcXIRR(cashflows, dates, guess) {
+  if (!guess) guess = 0.08;
+  if (!cashflows || cashflows.length < 2) return null;
+  if (!(cashflows[0] < 0)) return null;
+  var d0 = dates[0];
+  var years = dates.map(function(d) { return (d - d0) / (365 * 86400000); });
+  var rate = Math.max(-0.5, Math.min(1.5, guess));
+
+  for (var i = 0; i < 60; i++) {
+    var f = 0, df = 0;
+    var base = 1 + rate;
+    if (base <= 0.05) { rate = -0.9; continue; }
+    for (var j = 0; j < cashflows.length; j++) {
+      var t = years[j];
+      var disc = Math.pow(base, t);
+      if (!isFinite(disc) || disc === 0) return null;
+      f += cashflows[j] / disc;
+      if (t !== 0) df -= (t * cashflows[j]) / (disc * base);
+    }
+    if (Math.abs(f) < 1e-7) return rate;
+    if (!isFinite(df) || Math.abs(df) < 1e-10) break;
+    var step = Math.max(-0.5, Math.min(0.5, f / df));
+    var nextRate = Math.max(-0.95, Math.min(5.0, rate - step));
+    if (Math.abs(nextRate - rate) < 1e-7) return nextRate;
+    rate = nextRate;
+  }
+  return isFinite(rate) ? rate : null;
+}
+
+function fitLogRegression(points) {
+  var valid = points.filter(function(p) { return p.x > 0 && isFinite(p.y); });
+  var n = valid.length;
+  if (n < 2) return { a: 0, b: valid.length === 1 ? valid[0].y : 0 };
+  var sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+  for (var i = 0; i < n; i++) {
+    var lnx = Math.log(valid[i].x);
+    sumX += lnx; sumY += valid[i].y; sumXY += lnx * valid[i].y; sumX2 += lnx * lnx;
+  }
+  var denom = n * sumX2 - sumX * sumX;
+  if (Math.abs(denom) < 1e-12) return { a: 0, b: sumY / n };
+  var a = (n * sumXY - sumX * sumY) / denom;
+  var b = (sumY - a * sumX) / n;
+  return { a: a, b: b };
+}
+
+function getLocalOverrides() {
+  try {
+    var raw = localStorage.getItem('curva_hd_overrides_v9_5');
+    var parsed = raw ? JSON.parse(raw) : {};
+    return {
+      positions: parsed.positions || {},
+      ratings: parsed.ratings || {},
+      fciLocalRates: parsed.fciLocalRates || {},
+      fcisOff: parsed.fcisOff || null,
+      customBonds: parsed.customBonds || { corps: [], sobs: [] }
+    };
+  } catch (e) {
+    return { positions: {}, ratings: {}, fciLocalRates: {}, fcisOff: null, customBonds: { corps: [], sobs: [] } };
+  }
+}
+
+function saveLocalOverrides(obj) {
+  try { localStorage.setItem('curva_hd_overrides_v9_5', JSON.stringify(obj)); } catch (e) {}
+}
+
+function getEffectivePosition(ticker, defaultPos) {
+  var local = getLocalOverrides();
+  if (local.positions[ticker]) return local.positions[ticker];
+  if (WEEKLY_OVERRIDES.positions && WEEKLY_OVERRIDES.positions[ticker]) return WEEKLY_OVERRIDES.positions[ticker];
+  return defaultPos;
+}
+
+function getEffectiveRating(ticker, defaultRating) {
+  var local = getLocalOverrides();
+  if (local.ratings[ticker]) return local.ratings[ticker];
+  if (WEEKLY_OVERRIDES.ratings && WEEKLY_OVERRIDES.ratings[ticker]) return WEEKLY_OVERRIDES.ratings[ticker];
+  return defaultRating;
+}
+
+function getCorpIssuerGroup(emisor) {
+  if (!emisor) return 'Otro';
+  return emisor.replace(/\s+\d{4}[A-Z]?$/i, '').trim() || emisor;
+}
+
+function fetchWithTimeout(url, ms) {
+  if (!ms) ms = 4500;
+  var ctrl = new AbortController();
+  var id = setTimeout(function() { ctrl.abort(); }, ms);
+  return fetch(url, { signal: ctrl.signal }).then(function(res) {
+    clearTimeout(id);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res;
+  }, function(err) {
+    clearTimeout(id);
+    throw err;
+  });
+}
+
+function fetchWeeklyFondos() {
+  var targetUrl = 'https://weekly-fondos-dashboard.vercel.app/';
+  var proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl);
+  var targetTickers = ['ESTRA1A', 'BAHUSDA', 'ESTRA3A', 'BCRDOLARA'];
+  return fetchWithTimeout(proxyUrl, 4000)
+    .then(function(res) { return res.text(); })
+    .then(function(html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var foundCount = 0;
+      doc.querySelectorAll('tr').forEach(function(tr) {
+        var txt = tr.textContent.toUpperCase();
+        for (var i = 0; i < targetTickers.length; i++) {
+          var tk = targetTickers[i];
+          if (txt.indexOf(tk) !== -1) {
+            var nums = tr.textContent.match(/\d+[.,]\d+/g);
+            if (nums && nums.length >= 2) {
+              var parsedNums = nums.map(function(n) { return parseFloat(n.replace(',', '.')); });
+              var mdCand = parsedNums.find(function(v) { return v >= 0.2 && v <= 8.0; });
+              var tnaCand = parsedNums.find(function(v) { return v > 1.0 && v <= 35.0 && v !== mdCand; });
+              if (mdCand && tnaCand) {
+                state.liveFciMap[tk] = { md: mdCand, tir: tnaCand / 100 };
+                foundCount++;
+              }
+            }
+          }
+        }
+      });
+      var dot = document.getElementById('dot-fci');
+      var lbl = document.getElementById('txt-fci');
+      if (foundCount > 0) {
+        if (dot) dot.className = 'dot ok';
+        if (lbl) lbl.textContent = 'FCIs Weekly (' + foundCount + '/4)';
+      } else {
+        if (dot) dot.className = 'dot warn';
+        if (lbl) lbl.textContent = 'FCIs: Base / Editable';
+      }
+    })
+    .catch(function() {
+      var dot = document.getElementById('dot-fci');
+      var lbl = document.getElementById('txt-fci');
+      if (dot) dot.className = 'dot warn';
+      if (lbl) lbl.textContent = 'FCIs: Base / Editable';
+    });
+}
+
+function fetchTreasuryCurve() {
+  var now = new Date();
+  var ym = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0');
+  var xmlUrl = 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value_month=' + ym;
+  var proxyXml = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(xmlUrl);
+  return fetchWithTimeout(proxyXml, 5000)
+    .then(function(res) { return res.text(); })
+    .then(function(xmlText) {
+      var doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+      var entries = doc.querySelectorAll('entry');
+      if (entries.length > 0) {
+        var last = entries[entries.length - 1];
+        var getTag = function(tag) {
+          var el = last.getElementsByTagName(tag)[0] || last.getElementsByTagName('d:' + tag)[0];
+          return el ? el.textContent.trim() : null;
+        };
+        var rawDate = getTag('NEW_DATE');
+        var dtStr = rawDate ? rawDate.slice(0, 10) : state.ustDate;
+        var mapFields = [
+          { plazo: '1mo', dur: 30/365, tag: 'BC_1MONTH' },
+          { plazo: '1.5mo', dur: 45/365, tag: 'BC_1_5MONTH' },
+          { plazo: '2mo', dur: 60/365, tag: 'BC_2MONTH' },
+          { plazo: '3mo', dur: 90/365, tag: 'BC_3MONTH' },
+          { plazo: '4mo', dur: 120/365, tag: 'BC_4MONTH' },
+          { plazo: '6mo', dur: 180/365, tag: 'BC_6MONTH' },
+          { plazo: '1y', dur: 1.0, tag: 'BC_1YEAR' },
+          { plazo: '2y', dur: 2.0, tag: 'BC_2YEAR' },
+          { plazo: '3y', dur: 3.0, tag: 'BC_3YEAR' },
+          { plazo: '5y', dur: 5.0, tag: 'BC_5YEAR' },
+          { plazo: '7y', dur: 7.0, tag: 'BC_7YEAR' },
+          { plazo: '10y', dur: 10.0, tag: 'BC_10YEAR' }
+        ];
+        var parsed = [];
+        for (var i = 0; i < mapFields.length; i++) {
+          var v = parseFloat(getTag(mapFields[i].tag));
+          if (!isNaN(v)) parsed.push({ plazo: mapFields[i].plazo, dur: mapFields[i].dur, yield: v / 100 });
+        }
+        if (parsed.length >= 8) {
+          state.ustPoints = parsed;
+          state.ustDate = dtStr;
+        }
+      }
+      var dot = document.getElementById('dot-ust');
+      var lbl = document.getElementById('txt-ust');
+      if (dot) dot.className = 'dot ok';
+      if (lbl) lbl.textContent = 'UST Dic-26 (' + state.ustDate + ')';
+    })
+    .catch(function() {
+      var dot = document.getElementById('dot-ust');
+      var lbl = document.getElementById('txt-ust');
+      if (dot) dot.className = 'dot ok';
+      if (lbl) lbl.textContent = 'UST Dic-26 (' + state.ustDate + ')';
+    });
+}
+
+function fetchData912() {
+  var dot = document.getElementById('dot-api');
+  var lbl = document.getElementById('txt-api');
+  if (dot) dot.className = 'dot warn';
+  if (lbl) lbl.textContent = 'Actualizando...';
+  return Promise.all([
+    fetchWithTimeout('https://data912.com/live/arg_corp', 5000).then(function(r) { return r.json(); }),
+    fetchWithTimeout('https://data912.com/live/arg_bonds', 5000).then(function(r) { return r.json(); })
+  ]).then(function(results) {
+    var corpsData = results[0] || [];
+    var bondsData = results[1] || [];
+    state.apiCorpsMap = {};
+    for (var i = 0; i < corpsData.length; i++) {
+      if (corpsData[i].symbol) state.apiCorpsMap[corpsData[i].symbol.toUpperCase()] = corpsData[i];
+    }
+    state.apiBondsMap = {};
+    for (var j = 0; j < bondsData.length; j++) {
+      if (bondsData[j].symbol) state.apiBondsMap[bondsData[j].symbol.toUpperCase()] = bondsData[j];
+    }
+    var al30d = state.apiBondsMap['AL30D'];
+    var al30c = state.apiBondsMap['AL30C'];
+    if (al30d && al30c && al30d.c > 0 && al30c.c > 0) {
+      state.canje = (al30d.c / al30c.c) - 1;
+    }
+    if (dot) dot.className = 'dot ok';
+    var hora = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+    if (lbl) lbl.textContent = 'Data912 (' + hora + ')';
+  }).catch(function() {
+    if (dot) dot.className = 'dot err';
+    if (lbl) lbl.textContent = 'Sin API (Base)';
+  });
+}
+
+function refreshAllData() {
+  if (!state.settlementDate) state.settlementDate = getNextBusinessDay(new Date(), 1);
+  var settleEl = document.getElementById('val-settle');
+  if (settleEl) settleEl.textContent = formatDateAR(state.settlementDate);
+  recalculateModel();
+  return Promise.allSettled([
+    fetchData912().then(recalculateModel),
+    fetchTreasuryCurve().then(recalculateModel),
+    fetchWeeklyFondos().then(recalculateModel)
+  ]);
+}
+
+function computeBondPriceFromApi(row) {
+  if (!row) return null;
+  var c = Number(row.c) || 0;
+  var bid = Number(row.px_bid) || 0;
+  var ask = Number(row.px_ask) || 0;
+  if (c > 0 && bid > 0 && ask > 0) return (0.5 * c + 0.25 * bid + 0.25 * ask) / 100;
+  if (c > 0) return c / 100;
+  if (bid > 0 && ask > 0) return ((bid + ask) / 2) / 100;
+  return null;
+}
+
+function normalizeCashflowsTo10k(cfArray) {
+  if (!cfArray || cfArray.length === 0) return [];
+  var maxCf = Math.max.apply(null, cfArray.map(function(x) { return Number(x.cf) || 0; }));
+  var factor = (maxCf > 0 && maxCf < 500) ? 100 : 1;
+  return cfArray.map(function(x) { return { d: x.d, cf: Number(x.cf) * factor }; });
+}
+
+function computeBondMetrics(item, apiMap, tickerLookup) {
+  var calif = getEffectiveRating(item.ticker, item.calif);
+  var pos = getEffectivePosition(item.ticker, item.pos);
+  if (item.is_fci) {
+    var localOv = getLocalOverrides().fciLocalRates[item.ticker];
+    var codeOv = WEEKLY_OVERRIDES.fciLocalRates ? WEEKLY_OVERRIDES.fciLocalRates[item.ticker] : null;
+    var liveFci = state.liveFciMap[item.ticker.toUpperCase()];
+    var md = (localOv && localOv.md !== undefined) ? localOv.md : ((codeOv && codeOv.md !== undefined) ? codeOv.md : ((liveFci && liveFci.md !== undefined) ? liveFci.md : item.md_static));
+    var tir = (localOv && localOv.tir !== undefined) ? localOv.tir : ((codeOv && codeOv.tir !== undefined) ? codeOv.tir : ((liveFci && liveFci.tir !== undefined) ? liveFci.tir : item.tir_static));
+    var ret_cable = md > 0 ? tir + (state.canje / md) : null;
+    return Object.assign({}, item, { calif: calif, pos: pos, md: md, tir: tir, precio: 1.0, volumen: null, ret_cable: ret_cable });
+  }
+  var apiRow = apiMap[tickerLookup.toUpperCase()];
+  var livePrice = computeBondPriceFromApi(apiRow);
+  var precio = livePrice !== null ? livePrice : item.precio_static;
+  var volumen = apiRow ? (Number(apiRow.v) || 0) : null;
+
+  var settle = state.settlementDate;
+  var futureDates = [];
+  var futureCfs = [];
+  var normalizedCf = normalizeCashflowsTo10k(item.cf);
+  for (var i = 0; i < normalizedCf.length; i++) {
+    var fDate = parseISODate(normalizedCf[i].d);
+    if (fDate > settle && normalizedCf[i].cf > 0) {
+      futureDates.push(fDate);
+      futureCfs.push(normalizedCf[i].cf);
+    }
+  }
+
+  var tir = item.tir_static;
+  var md = item.md_static;
+  var ret_cable = md > 0 ? tir + (state.canje / md) : tir;
+
+  if (futureCfs.length >= 1 && precio > 0) {
+    var datesMep = [settle].concat(futureDates);
+    var cfsMep = [-10000 * precio].concat(futureCfs);
+    var calcTirMep = calcXIRR(cfsMep, datesMep, item.tir_static || 0.08);
+    if (calcTirMep !== null && isFinite(calcTirMep) && calcTirMep > -0.5 && calcTirMep < 2.5) {
+      tir = calcTirMep;
+      var pvSum = 0, weightedSum = 0;
+      for (var j = 0; j < futureCfs.length; j++) {
+        var t = (futureDates[j] - settle) / (365 * 86400000);
+        var pv = futureCfs[j] / Math.pow(1 + tir, t);
+        pvSum += pv;
+        weightedSum += t * pv;
+      }
+      if (pvSum > 0) {
+        var macDur = weightedSum / pvSum;
+        md = macDur / (1 + tir);
+      }
+    }
+    var precioCable = precio / (1 + state.canje);
+    var cfsCable = [-10000 * precioCable].concat(futureCfs);
+    var calcTirCable = calcXIRR(cfsCable, datesMep, (tir || 0.08) + 0.02);
+    if (calcTirCable !== null && isFinite(calcTirCable) && calcTirCable > -0.5 && calcTirCable < 3.0) {
+      ret_cable = calcTirCable;
+    } else if (md > 0) {
+      ret_cable = tir + (state.canje / md);
+    }
+  }
+  return Object.assign({}, item, { calif: calif, pos: pos, md: md, tir: tir, precio: precio, volumen: volumen, ret_cable: ret_cable });
+}
+
+function getAllBaseCorps() {
+  var local = getLocalOverrides();
+  return (BASE_DATA.corps || [])
+    .concat((WEEKLY_OVERRIDES.customBonds && WEEKLY_OVERRIDES.customBonds.corps) || [])
+    .concat((local.customBonds && local.customBonds.corps) || []);
+}
+
+function getAllBaseSobs() {
+  var local = getLocalOverrides();
+  return (BASE_DATA.sobs || [])
+    .concat((WEEKLY_OVERRIDES.customBonds && WEEKLY_OVERRIDES.customBonds.sobs) || [])
+    .concat((local.customBonds && local.customBonds.sobs) || []);
+}
+
+function populateCorpIssuerSelect() {
+  var sel = document.getElementById('select-emisor-corps');
+  if (!sel) return;
+  var prevVal = sel.value;
+  var issuers = new Set();
+  getAllBaseCorps().forEach(function(item) {
+    if (!item.is_fci) issuers.add(getCorpIssuerGroup(item.emisor));
+  });
+  var sorted = Array.from(issuers).sort(function(a, b) { return a.localeCompare(b); });
+  sel.innerHTML = '<option value="ALL">Emisor: Todos</option>';
+  sorted.forEach(function(iss) {
+    var opt = document.createElement('option');
+    opt.value = iss;
+    opt.textContent = iss;
+    if (iss === prevVal) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function recalculateModel() {
+  if (!state.settlementDate) state.settlementDate = getNextBusinessDay(new Date(), 1);
+  if (!state.ustPoints || state.ustPoints.length === 0) {
+    state.ustPoints = (BASE_DATA.tbills_fallback && BASE_DATA.tbills_fallback.points) ? BASE_DATA.tbills_fallback.points.slice() : [];
+    state.ustDate = (BASE_DATA.tbills_fallback && BASE_DATA.tbills_fallback.date) ? BASE_DATA.tbills_fallback.date : "2026-12-04";
+  }
+  var canjeEl = document.getElementById('val-canje');
+  if (canjeEl) canjeEl.textContent = (state.canje * 100).toFixed(2) + '%';
+
+  var ustCurveMep = state.ustPoints.map(function(pt) {
+    return Object.assign({}, pt, { yieldMep: pt.yield - (state.canje / pt.dur) });
+  });
+  var ustRegPoints = ustCurveMep.filter(function(p) { return p.dur >= 1.0 && p.dur <= 7.0; }).map(function(p) { return { x: p.dur, y: p.yieldMep }; });
+  state.regTbill = fitLogRegression(ustRegPoints);
+
+  state.corpsComputed = getAllBaseCorps().map(function(item) {
+    var apiTicker = item.ticker.endsWith('O') ? item.ticker.slice(0, -1) + 'D' : item.ticker;
+    var calc = computeBondMetrics(item, state.apiCorpsMap, apiTicker);
+    var ustBench = state.regTbill.a * Math.log(Math.max(calc.md, 0.1)) + state.regTbill.b;
+    calc.spread = (calc.tir - ustBench) * 10000;
+    return calc;
+  });
+
+  state.sobsComputed = getAllBaseSobs().map(function(item) {
+    var calc = computeBondMetrics(item, state.apiBondsMap, item.ticker);
+    var ustBench = state.regTbill.a * Math.log(Math.max(calc.md, 0.1)) + state.regTbill.b;
+    calc.spread = calc.md >= 1.2 ? (calc.tir - ustBench) * 10000 : null;
+    return calc;
+  });
+
+  var aaaCorps = state.corpsComputed.filter(function(x) { return !x.is_fci && x.calif && x.calif.toUpperCase().indexOf('AAA') !== -1; });
+  state.regCorp = fitLogRegression(aaaCorps.map(function(x) { return { x: x.md, y: x.tir }; }));
+
+  var bonaresGlobales = state.sobsComputed.filter(function(x) { return !x.is_fci && x.emisor.toLowerCase().indexOf('bopreal') === -1 && x.md > 1.2; });
+  state.regSob = fitLogRegression(bonaresGlobales.map(function(x) { return { x: x.md, y: x.tir }; }));
+
+  var bopreales = state.sobsComputed.filter(function(x) { return !x.is_fci && x.emisor.toLowerCase().indexOf('bopreal') !== -1 && x.md > 1.0; });
+  state.regBopreal = fitLogRegression(bopreales.map(function(x) { return { x: x.md, y: x.tir }; }));
+
+  var localOv = getLocalOverrides();
+  var baseOff = localOv.fcisOff || WEEKLY_OVERRIDES.fcisOff || BASE_DATA.fcis_off || [];
+  state.fcisOff = baseOff.map(function(f) {
+    return Object.assign({}, f, { yield_mep: f.yield_cable - (state.canje / f.md) });
+  });
+  state.regFciOff = fitLogRegression(state.fcisOff.map(function(f) { return { x: f.md, y: f.yield_mep }; }));
+
+  populateCorpIssuerSelect();
+  renderAll();
+}
+
+function fmtPct(v, dec) {
+  if (dec === undefined) dec = 2;
+  if (v === null || v === undefined || isNaN(v)) return '-';
+  return (v * 100).toFixed(dec) + '%';
+}
+function fmtNum(v, dec) {
+  if (dec === undefined) dec = 2;
+  if (v === null || v === undefined || isNaN(v)) return '-';
+  return Number(v).toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+function fmtInt(v) {
+  if (v === null || v === undefined || isNaN(v)) return '-';
+  return Math.round(Number(v)).toLocaleString('es-AR');
+}
+function fmtVolCompact(v) {
+  if (v === null || v === undefined || isNaN(v) || v <= 0) return '';
+  if (v >= 1000000) return (v / 1000000).toFixed(1) + 'M';
+  if (v >= 1000) return Math.round(v / 1000) + 'k';
+  return String(Math.round(v));
+}
+function getHeatmapStyle(val, minVal, maxVal) {
+  if (val === null || val === undefined || isNaN(val) || maxVal <= minVal) return '';
+  var ratio = Math.max(0, Math.min(1, (val - minVal) / (maxVal - minVal)));
+  var hue = Math.round(ratio * 135);
+  return 'background-color: hsla(' + hue + ', 78%, 45%, 0.2); color: hsl(' + hue + ', 78%, 22%);';
+}
+
+function renderCorpsTable() {
+  var searchEl = document.getElementById('search-corps');
+  var selEmisorEl = document.getElementById('select-emisor-corps');
+  var tbody = document.getElementById('tbody-corps');
+  if (!tbody) return;
+  var q = searchEl ? searchEl.value.toLowerCase() : '';
+  var selEmisor = selEmisorEl ? selEmisorEl.value : 'ALL';
+  var f = state.filters.corps;
+
+  var list = state.corpsComputed.filter(function(item) {
+    if (f.pos !== 'ALL' && item.pos !== f.pos) return false;
+    if (f.ley !== 'ALL' && item.ley !== f.ley) return false;
+    if (selEmisor !== 'ALL' && getCorpIssuerGroup(item.emisor) !== selEmisor) return false;
+    if (q && item.emisor.toLowerCase().indexOf(q) === -1 && item.ticker.toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+
+  list.sort(function(a, b) {
+    var va = a[f.sortKey] !== undefined && a[f.sortKey] !== null ? a[f.sortKey] : -999;
+    var vb = b[f.sortKey] !== undefined && b[f.sortKey] !== null ? b[f.sortKey] : -999;
+    if (typeof va === 'string') return f.sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+    return f.sortAsc ? va - vb : vb - va;
+  });
+
+  var tirs = list.map(function(x) { return x.tir; }).filter(function(v) { return isFinite(v); }).sort(function(a, b) { return a - b; });
+  var minTir = tirs.length ? tirs[Math.floor(tirs.length * 0.05)] : 0.03;
+  var maxTir = tirs.length ? tirs[Math.floor(tirs.length * 0.92)] : 0.10;
+
+  var vols = list.map(function(x) { return x.volumen; }).filter(function(v) { return v !== null && v > 0; }).sort(function(a, b) { return a - b; });
+  var minVol = vols.length ? vols[0] : 0;
+  var maxVol = vols.length ? vols[Math.floor(vols.length * 0.90)] : 500000;
+
+  tbody.innerHTML = '';
+  var sumMd = 0, sumTir = 0, count = 0;
+  list.forEach(function(r, idx) {
+    sumMd += r.md; sumTir += r.tir; count++;
+    var tr = document.createElement('tr');
+    tr.className = 'row-' + r.pos + (((idx + 1) % 5 === 0) ? ' group-divider' : '');
+    var mdCell = r.is_fci
+      ? '<input type="number" step="0.05" class="inline-edit no-spin mono" style="width:68px;text-align:right" value="' + r.md.toFixed(2) + '" onchange="editLocalFci(\'' + r.ticker + '\',\'md\',this.value)">'
+      : fmtNum(r.md, 2);
+    var tirStyle = getHeatmapStyle(r.tir, minTir, maxTir);
+    var tirCell = r.is_fci
+      ? '<span class="heat-cell" style="' + tirStyle + '"><input type="number" step="0.05" class="inline-edit no-spin mono" style="width:60px;text-align:right;font-weight:800;background:transparent;border:none;padding:0;" value="' + (r.tir * 100).toFixed(2) + '" onchange="editLocalFci(\'' + r.ticker + '\',\'tir\',this.value / 100)">%</span>'
+      : '<span class="heat-cell mono" style="' + tirStyle + '">' + fmtPct(r.tir, 2) + '</span>';
+    var volStyle = r.volumen !== null && r.volumen > 0 ? getHeatmapStyle(r.volumen, minVol, maxVol) : '';
+    var volCell = r.volumen !== null ? '<span class="heat-cell mono" style="' + volStyle + '">' + fmtInt(r.volumen) + '</span>' : '-';
+
+    tr.innerHTML = '<td><strong>' + r.emisor + '</strong></td>' +
+      '<td><span class="ticker-pill">' + r.ticker + '</span></td>' +
+      '<td class="mono" style="font-size:13.5px;font-weight:700;">' + mdCell + '</td>' +
+      '<td>' + tirCell + '</td>' +
+      '<td class="mono">' + (typeof r.cupon === 'number' ? fmtPct(r.cupon, 2) : '-') + '</td>' +
+      '<td class="mono">' + (r.is_fci ? '1,0000' : fmtNum(r.precio, 4)) + '</td>' +
+      '<td class="mono">' + fmtInt(r.vn_min) + '</td>' +
+      '<td>' + volCell + '</td>' +
+      '<td>' + r.amort + '</td>' +
+      '<td>' + r.ley + '</td>' +
+      '<td><input type="text" class="inline-edit" style="width:98px" value="' + r.calif + '" onchange="updateRating(\'' + r.ticker + '\', this.value)" /></td>' +
+      '<td class="mono">' + (r.spread !== null && !isNaN(r.spread) ? Math.round(r.spread) + ' bps' : '-') + '</td>' +
+      '<td><select class="pos-select pos-' + r.pos + '" onchange="updatePosition(\'' + r.ticker + '\', this.value)">' +
+      '<option value="Overweight" ' + (r.pos === 'Overweight' ? 'selected' : '') + '>Overweight</option>' +
+      '<option value="Neutral" ' + (r.pos === 'Neutral' ? 'selected' : '') + '>Neutral</option>' +
+      '<option value="Underweight" ' + (r.pos === 'Underweight' ? 'selected' : '') + '>Underweight</option></select></td>' +
+      '<td class="mono" style="font-weight:700;">' + (r.ret_cable !== null ? fmtPct(r.ret_cable, 2) : '-') + '</td>';
+    tbody.appendChild(tr);
+  });
+
+  if (count > 0) {
+    var trAvg = document.createElement('tr');
+    trAvg.className = 'avg-row';
+    trAvg.innerHTML = '<td>Promedio (' + count + ')</td><td>-</td><td class="mono">' + fmtNum(sumMd / count, 2) + '</td><td class="mono">' + fmtPct(sumTir / count, 2) + '</td><td colspan="10"></td>';
+    tbody.appendChild(trAvg);
+  }
+  var mListCorps = document.getElementById('mobile-cards-corps');
+  if (mListCorps) {
+    mListCorps.innerHTML = '';
+    list.forEach(function(r) {
+      var card = document.createElement('div');
+      card.className = 'm-card row-' + r.pos;
+      card.innerHTML =
+        '<div class="m-card-top"><span class="m-card-title">' + r.emisor + '</span><span class="ticker-pill">' + r.ticker + '</span></div>' +
+        '<div style="font-size:11.5px;color:#475569;">Ley: <strong>' + r.ley + '</strong> &bull; ' + r.amort + ' &bull; ' + r.calif + '</div>' +
+        '<div class="m-card-grid">' +
+          '<div class="m-kv"><span>MD</span><strong>' + fmtNum(r.md, 2) + '</strong></div>' +
+          '<div class="m-kv"><span>TIR MEP</span><strong>' + fmtPct(r.tir, 2) + '</strong></div>' +
+          '<div class="m-kv"><span>Spread</span><strong>' + (r.spread !== null && !isNaN(r.spread) ? Math.round(r.spread) + ' bps' : '-') + '</strong></div>' +
+          '<div class="m-kv"><span>Precio</span><strong>' + (r.is_fci ? '1,0000' : fmtNum(r.precio, 4)) + '</strong></div>' +
+          '<div class="m-kv"><span>Volumen</span><strong>' + (r.volumen !== null ? fmtVolCompact(r.volumen) || fmtInt(r.volumen) : '-') + '</strong></div>' +
+          '<div class="m-kv"><span>Ret. Cable</span><strong>' + (r.ret_cable !== null ? fmtPct(r.ret_cable, 2) : '-') + '</strong></div>' +
+        '</div>' +
+        '<div class="m-card-footer">' +
+          '<span style="font-size:11px;font-weight:700;color:#334155;">Posición:</span>' +
+          '<select class="pos-select pos-' + r.pos + '" onchange="updatePosition(\'' + r.ticker + '\', this.value)">' +
+            '<option value="Overweight" ' + (r.pos === 'Overweight' ? 'selected' : '') + '>Overweight</option>' +
+            '<option value="Neutral" ' + (r.pos === 'Neutral' ? 'selected' : '') + '>Neutral</option>' +
+            '<option value="Underweight" ' + (r.pos === 'Underweight' ? 'selected' : '') + '>Underweight</option>' +
+          '</select>' +
+        '</div>';
+      mListCorps.appendChild(card);
+    });
+  }
+}
+
+function renderSobsTable() {
+  var searchEl = document.getElementById('search-sobs');
+  var tbody = document.getElementById('tbody-sobs');
+  if (!tbody) return;
+  var q = searchEl ? searchEl.value.toLowerCase() : '';
+  var f = state.filters.sobs;
+
+  var list = state.sobsComputed.filter(function(item) {
+    if (f.pos !== 'ALL' && item.pos !== f.pos) return false;
+    if (q && item.emisor.toLowerCase().indexOf(q) === -1 && item.ticker.toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+
+  list.sort(function(a, b) {
+    var va = a[f.sortKey] !== undefined && a[f.sortKey] !== null ? a[f.sortKey] : -999;
+    var vb = b[f.sortKey] !== undefined && b[f.sortKey] !== null ? b[f.sortKey] : -999;
+    if (typeof va === 'string') return f.sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+    return f.sortAsc ? va - vb : vb - va;
+  });
+
+  var tirs = list.map(function(x) { return x.tir; }).filter(function(v) { return isFinite(v); }).sort(function(a, b) { return a - b; });
+  var minTir = tirs.length ? tirs[0] : 0.01;
+  var maxTir = tirs.length ? tirs[tirs.length - 1] : 0.22;
+
+  var vols = list.map(function(x) { return x.volumen; }).filter(function(v) { return v !== null && v > 0; }).sort(function(a, b) { return a - b; });
+  var minVol = vols.length ? vols[0] : 0;
+  var maxVol = vols.length ? vols[Math.floor(vols.length * 0.85)] : 5000000;
+
+  tbody.innerHTML = '';
+  list.forEach(function(r, idx) {
+    var tr = document.createElement('tr');
+    tr.className = 'row-' + r.pos + (((idx + 1) % 5 === 0) ? ' group-divider' : '');
+    var mdCell = r.is_fci
+      ? '<input type="number" step="0.05" class="inline-edit no-spin mono" style="width:68px;text-align:right" value="' + r.md.toFixed(2) + '" onchange="editLocalFci(\'' + r.ticker + '\',\'md\',this.value)">'
+      : fmtNum(r.md, 2);
+    var tirStyle = getHeatmapStyle(r.tir, minTir, maxTir);
+    var tirCell = r.is_fci
+      ? '<span class="heat-cell" style="' + tirStyle + '"><input type="number" step="0.05" class="inline-edit no-spin mono" style="width:60px;text-align:right;font-weight:800;background:transparent;border:none;padding:0;" value="' + (r.tir * 100).toFixed(2) + '" onchange="editLocalFci(\'' + r.ticker + '\',\'tir\',this.value / 100)">%</span>'
+      : '<span class="heat-cell mono" style="' + tirStyle + '">' + fmtPct(r.tir, 2) + '</span>';
+    var volStyle = r.volumen !== null && r.volumen > 0 ? getHeatmapStyle(r.volumen, minVol, maxVol) : '';
+    var volCell = r.volumen !== null ? '<span class="heat-cell mono" style="' + volStyle + '">' + fmtInt(r.volumen) + '</span>' : '-';
+
+    tr.innerHTML = '<td><strong>' + r.emisor + '</strong></td>' +
+      '<td><span class="ticker-pill">' + r.ticker + '</span></td>' +
+      '<td class="mono" style="font-size:13.5px;font-weight:700;">' + mdCell + '</td>' +
+      '<td>' + tirCell + '</td>' +
+      '<td class="mono">' + (typeof r.cupon === 'number' ? fmtPct(r.cupon, 2) : '-') + '</td>' +
+      '<td class="mono">' + (r.is_fci ? '1,0000' : fmtNum(r.precio, 4)) + '</td>' +
+      '<td class="mono">' + fmtInt(r.vn_min) + '</td>' +
+      '<td>' + volCell + '</td>' +
+      '<td>' + r.amort + '</td>' +
+      '<td>' + r.ley + '</td>' +
+      '<td>' + r.rescate + '</td>' +
+      '<td class="mono">' + (r.spread !== null && !isNaN(r.spread) ? Math.round(r.spread) + ' bps' : '-') + '</td>' +
+      '<td><select class="pos-select pos-' + r.pos + '" onchange="updatePosition(\'' + r.ticker + '\', this.value)">' +
+      '<option value="Overweight" ' + (r.pos === 'Overweight' ? 'selected' : '') + '>Overweight</option>' +
+      '<option value="Neutral" ' + (r.pos === 'Neutral' ? 'selected' : '') + '>Neutral</option>' +
+      '<option value="Underweight" ' + (r.pos === 'Underweight' ? 'selected' : '') + '>Underweight</option></select></td>' +
+      '<td class="mono" style="font-weight:700;">' + (r.ret_cable !== null ? fmtPct(r.ret_cable, 2) : '-') + '</td>';
+    tbody.appendChild(tr);
+  });
+  var mListSobs = document.getElementById('mobile-cards-sobs');
+  if (mListSobs) {
+    mListSobs.innerHTML = '';
+    list.forEach(function(r) {
+      var card = document.createElement('div');
+      card.className = 'm-card row-' + r.pos;
+      card.innerHTML =
+        '<div class="m-card-top"><span class="m-card-title">' + r.emisor + '</span><span class="ticker-pill">' + r.ticker + '</span></div>' +
+        '<div style="font-size:11.5px;color:#475569;">Ley: <strong>' + r.ley + '</strong> &bull; ' + r.amort + (r.rescate && r.rescate !== '-' ? ' &bull; Rescate: ' + r.rescate : '') + '</div>' +
+        '<div class="m-card-grid">' +
+          '<div class="m-kv"><span>MD</span><strong>' + fmtNum(r.md, 2) + '</strong></div>' +
+          '<div class="m-kv"><span>TIR MEP</span><strong>' + fmtPct(r.tir, 2) + '</strong></div>' +
+          '<div class="m-kv"><span>Spread</span><strong>' + (r.spread !== null && !isNaN(r.spread) ? Math.round(r.spread) + ' bps' : '-') + '</strong></div>' +
+          '<div class="m-kv"><span>Precio</span><strong>' + (r.is_fci ? '1,0000' : fmtNum(r.precio, 4)) + '</strong></div>' +
+          '<div class="m-kv"><span>Volumen</span><strong>' + (r.volumen !== null ? fmtVolCompact(r.volumen) || fmtInt(r.volumen) : '-') + '</strong></div>' +
+          '<div class="m-kv"><span>Ret. Cable</span><strong>' + (r.ret_cable !== null ? fmtPct(r.ret_cable, 2) : '-') + '</strong></div>' +
+        '</div>' +
+        '<div class="m-card-footer">' +
+          '<span style="font-size:11px;font-weight:700;color:#334155;">Posición:</span>' +
+          '<select class="pos-select pos-' + r.pos + '" onchange="updatePosition(\'' + r.ticker + '\', this.value)">' +
+            '<option value="Overweight" ' + (r.pos === 'Overweight' ? 'selected' : '') + '>Overweight</option>' +
+            '<option value="Neutral" ' + (r.pos === 'Neutral' ? 'selected' : '') + '>Neutral</option>' +
+            '<option value="Underweight" ' + (r.pos === 'Underweight' ? 'selected' : '') + '>Underweight</option>' +
+          '</select>' +
+        '</div>';
+      mListSobs.appendChild(card);
+    });
+  }
+}
+
+function renderOffAndUstTables() {
+  var tbodyOff = document.getElementById('tbody-fci-off');
+  if (tbodyOff) {
+    tbodyOff.innerHTML = '';
+    state.fcisOff.forEach(function(f, idx) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td><strong>' + f.nombre + '</strong></td>' +
+        '<td><input type="number" step="0.01" class="no-spin" style="width:74px" value="' + f.md + '" onchange="editFciOff(' + idx + ', \'md\', this.value)"></td>' +
+        '<td><input type="number" step="0.01" class="no-spin" style="width:82px" value="' + (f.yield_cable * 100).toFixed(2) + '" onchange="editFciOff(' + idx + ', \'yield_cable\', this.value / 100)"></td>' +
+        '<td class="mono"><strong>' + fmtPct(f.yield_mep, 2) + '</strong></td>' +
+        '<td>' + f.calif + '</td>' +
+        '<td class="mono">' + fmtPct(f.fee, 2) + '</td>';
+      tbodyOff.appendChild(tr);
+    });
+  }
+  var ustSub = document.getElementById('ust-sub-date');
+  if (ustSub) ustSub.textContent = 'Fecha dato Treasury: ' + state.ustDate + ' | Canje = ' + fmtPct(state.canje, 2);
+  var tbodyUst = document.getElementById('tbody-ust');
+  if (tbodyUst) {
+    tbodyUst.innerHTML = '';
+    for (var i = 0; i < state.ustPoints.length; i++) {
+      var pt = state.ustPoints[i];
+      var yMep = pt.yield - (state.canje / pt.dur);
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td><strong>' + pt.plazo + '</strong></td><td class="mono">' + fmtNum(pt.dur, 2) + '</td><td class="mono">' + fmtPct(pt.yield, 2) + '</td><td class="mono">' + fmtPct(yMep, 2) + '</td>';
+      tbodyUst.appendChild(tr);
+    }
+  }
+}
+
+var chartInstance = null;
+
+// Radio bien diferenciado según volumen: desde 4.5 px (bajo) hasta 25 px (alto)
+function computeBubbleRadius(vol, minLogVol, maxLogVol, isFci) {
+  if (isFci || !vol || vol <= 0 || maxLogVol <= minLogVol) return 7.5;
+  var lv = Math.log10(Math.max(vol, 1));
+  var norm = Math.max(0, Math.min(1, (lv - minLogVol) / (maxLogVol - minLogVol)));
+  return Number((4.5 + Math.pow(norm, 0.85) * 20.5).toFixed(1));
+}
+
+// Dibujado limpio de etiquetas y líneas guía sin encimarse en el canvas
+var smartCalloutPlugin = {
+  id: 'smartCalloutPlugin',
+  afterDatasetsDraw: function(chart, args, opts) {
+    if (!opts || !opts.enabled) return;
+    var ctx = chart.ctx;
+    var area = chart.chartArea;
+    if (!area) return;
+
+    var candidates = [];
+    var metaList = chart.getSortedVisibleDatasetMetas();
+    metaList.forEach(function(meta) {
+      var ds = chart.data.datasets[meta.index];
+      if (!ds || ds.type === 'line') return;
+      meta.data.forEach(function(elem, idx) {
+        var raw = ds.data[idx];
+        if (!raw || !raw.label) return;
+        var r = (elem.options && elem.options.radius) ? elem.options.radius : 6;
+        candidates.push({
+          px: elem.x,
+          py: elem.y,
+          r: r,
+          label: raw.label,
+          color: ds.borderColor || '#0a1f44',
+          priority: (raw.vol || 0) + (raw.isPriority ? 1e9 : 0)
+        });
+      });
+    });
+
+    candidates.sort(function(a, b) { return b.priority - a.priority; });
+
+    ctx.save();
+    ctx.font = '700 ' + (opts.fontSize || 10.5) + 'px "Plus Jakarta Sans", sans-serif';
+    var placedBoxes = [];
+
+    var offsets = [
+      { dx: 0, dy: -16 },
+      { dx: 0, dy: 16 },
+      { dx: 20, dy: -10 },
+      { dx: 20, dy: 10 },
+      { dx: -20, dy: -10 },
+      { dx: -20, dy: 10 },
+      { dx: 28, dy: 0 },
+      { dx: -28, dy: 0 },
+      { dx: 0, dy: -28 },
+      { dx: 0, dy: 28 }
+    ];
+
+    function overlaps(b1, b2) {
+      return !(b1.x2 + 4 < b2.x1 || b1.x1 - 4 > b2.x2 || b1.y2 + 3 < b2.y1 || b1.y1 - 3 > b2.y2);
+    }
+
+    candidates.forEach(function(c) {
+      var textW = ctx.measureText(c.label).width;
+      var boxW = textW + 8;
+      var boxH = 16;
+
+      var chosen = null;
+      for (var i = 0; i < offsets.length; i++) {
+        var off = offsets[i];
+        var padR = Math.max(c.r + 4, 8);
+        var cx = c.px + (off.dx > 0 ? off.dx + padR : (off.dx < 0 ? off.dx - padR : 0));
+        var cy = c.py + (off.dy > 0 ? off.dy + padR : (off.dy < 0 ? off.dy - padR : 0));
+        var x1 = cx - boxW / 2;
+        var y1 = cy - boxH / 2;
+        var box = { x1: x1, y1: y1, x2: x1 + boxW, y2: y1 + boxH, cx: cx, cy: cy };
+
+        if (x1 < area.left + 2 || x1 + boxW > area.right - 2 || y1 < area.top + 2 || y1 + boxH > area.bottom - 2) {
+          continue;
+        }
+        var hit = false;
+        for (var k = 0; k < placedBoxes.length; k++) {
+          if (overlaps(box, placedBoxes[k])) { hit = true; break; }
+        }
+        if (!hit) {
+          chosen = box;
+          break;
+        }
+      }
+
+      if (!chosen) return;
+      placedBoxes.push(chosen);
+
+      // Línea guía conectora desde la burbuja hasta su etiqueta
+      ctx.strokeStyle = c.color;
+      ctx.lineWidth = 1.25;
+      ctx.globalAlpha = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(c.px, c.py);
+      ctx.lineTo(chosen.cx, chosen.cy);
+      ctx.stroke();
+      ctx.globalAlpha = 1.0;
+
+      // Recuadro blanco nítido con borde del color de la categoría
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+      ctx.strokeStyle = c.color;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(chosen.x1, chosen.y1, boxW, boxH, 4);
+      else ctx.rect(chosen.x1, chosen.y1, boxW, boxH);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = c.color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(c.label, chosen.cx, chosen.cy + 0.5);
+    });
+
+    ctx.restore();
+  }
+};
+
+let chartRenderTimer = null;
+function scheduleChartUpdate() {
+  clearTimeout(chartRenderTimer);
+  chartRenderTimer = setTimeout(updateChart, 60);
+}
+
+function buildChartConfig(isVerticalExport) {
+  var showLabels = document.getElementById('chk-show-labels').checked;
+  var showVolInLabel = document.getElementById('chk-show-vol').checked;
+  var showTbills = document.getElementById('chk-show-tbills').checked;
+  var showSobs = document.getElementById('chk-show-sobs').checked;
+  var showOff = document.getElementById('chk-show-off').checked;
+  var fullScale = document.getElementById('chk-full-scale').checked;
+
+  var allVols = state.corpsComputed.concat(state.sobsComputed).map(function(x) { return x.volumen; }).filter(function(v) { return v !== null && v > 0; });
+  var logVols = allVols.map(function(v) { return Math.log10(v); });
+  var minLogVol = logVols.length ? Math.min.apply(null, logVols) : 3.5;
+  var maxLogVol = logVols.length ? Math.max.apply(null, logVols) : 6.8;
+
+  var mapPoint = function(x) {
+    var volTxt = fmtVolCompact(x.volumen);
+    var lbl = (showVolInLabel && volTxt) ? x.ticker + ' (' + volTxt + ')' : x.ticker;
+    return {
+      x: x.md,
+      y: x.tir * 100,
+      label: lbl,
+      ticker: x.ticker,
+      emisor: x.emisor,
+      spread: x.spread,
+      vol: x.volumen,
+      r: computeBubbleRadius(x.volumen, minLogVol, maxLogVol, x.is_fci)
+    };
+  };
+
+  var owPts = state.corpsComputed.filter(function(x) { return x.pos === 'Overweight'; }).map(mapPoint);
+  var neuPts = state.corpsComputed.filter(function(x) { return x.pos === 'Neutral'; }).map(mapPoint);
+  var uwPts = state.corpsComputed.filter(function(x) { return x.pos === 'Underweight'; }).map(mapPoint);
+
+  var curveX = [0.6, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 7.6];
+  var corpLine = curveX.map(function(x) { return { x: x, y: (state.regCorp.a * Math.log(x) + state.regCorp.b) * 100 }; });
+
+  var datasets = [
+    {
+      label: 'ONs / FCIs Overweight',
+      data: owPts,
+      backgroundColor: 'rgba(21, 128, 61, 0.58)',
+      borderColor: '#14532d',
+      borderWidth: 2.2,
+      pointRadius: function(ctx) { return (ctx.raw && ctx.raw.r) || 7; },
+      pointHoverRadius: function(ctx) { return ((ctx.raw && ctx.raw.r) || 7) + 3; }
+    },
+    {
+      label: 'ONs Neutral',
+      data: neuPts,
+      backgroundColor: 'rgba(0, 168, 232, 0.58)',
+      borderColor: '#0369a1',
+      borderWidth: 2.2,
+      pointRadius: function(ctx) { return (ctx.raw && ctx.raw.r) || 7; },
+      pointHoverRadius: function(ctx) { return ((ctx.raw && ctx.raw.r) || 7) + 3; }
+    },
+    {
+      label: 'ONs Underweight',
+      data: uwPts,
+      backgroundColor: 'rgba(185, 28, 28, 0.58)',
+      borderColor: '#7f1d1d',
+      borderWidth: 2.2,
+      pointRadius: function(ctx) { return (ctx.raw && ctx.raw.r) || 7; },
+      pointHoverRadius: function(ctx) { return ((ctx.raw && ctx.raw.r) || 7) + 3; }
+    },
+    {
+      label: 'Curva Corp AAA (Log)',
+      data: corpLine,
+      type: 'line',
+      borderColor: '#0a1f44',
+      borderWidth: 3.4,
+      borderDash: [8, 5],
+      pointRadius: 0,
+      fill: false
+    }
+  ];
+
+  if (showTbills) {
+    var tbPts = state.ustPoints.filter(function(pt) { return pt.dur >= 0.9; }).map(function(pt) {
+      return { x: pt.dur, y: (pt.yield - (state.canje / pt.dur)) * 100, label: 'UST ' + pt.plazo, emisor: 'US Treasury ' + pt.plazo, vol: null, r: 7, isPriority: true };
+    });
+    datasets.push({
+      label: 'Curva Tbills MEP',
+      data: tbPts,
+      type: 'line',
+      borderColor: '#334155',
+      backgroundColor: 'rgba(51, 65, 85, 0.85)',
+      borderWidth: 3.2,
+      pointRadius: 6.5,
+      fill: false
+    });
+  }
+
+  if (showOff) {
+    var offPts = state.fcisOff.map(function(f) { return { x: f.md, y: f.yield_mep * 100, label: f.nombre, emisor: f.nombre, vol: null, r: 8.5 }; });
+    var offLine = [0.89, 2.89, 3.05, 3.13, 5.1, 7.36].map(function(x) { return { x: x, y: (state.regFciOff.a * Math.log(x) + state.regFciOff.b) * 100 }; });
+    datasets.push({
+      label: 'FCIs OFF (MEP)',
+      data: offPts,
+      backgroundColor: 'rgba(124, 58, 237, 0.72)',
+      borderColor: '#4c1d95',
+      borderWidth: 2,
+      pointStyle: 'triangle',
+      pointRadius: 9.5
+    });
+    datasets.push({
+      label: 'Curva FCIs OFF (Log)',
+      data: offLine,
+      type: 'line',
+      borderColor: '#7c3aed',
+      borderWidth: 2.8,
+      borderDash: [4, 4],
+      pointRadius: 0,
+      fill: false
+    });
+  }
+
+  if (showSobs) {
+    var bonares = state.sobsComputed.filter(function(x) { return !x.is_fci && x.emisor.toLowerCase().indexOf('bopreal') === -1; }).map(mapPoint);
+    var bopreales = state.sobsComputed.filter(function(x) { return !x.is_fci && x.emisor.toLowerCase().indexOf('bopreal') !== -1; }).map(mapPoint);
+    if (bonares.length > 0) {
+      datasets.push({
+        label: 'Bonares / Globales (AO27, AL30, GD30...)',
+        data: bonares,
+        backgroundColor: 'rgba(217, 119, 6, 0.72)',
+        borderColor: '#78350f',
+        borderWidth: 2.2,
+        pointStyle: 'rectRot',
+        pointRadius: function(ctx) { return (ctx.raw && ctx.raw.r) || 8; }
+      });
+      var sobLine = [0.9, 1.5, 2, 2.6, 4, 5.3].map(function(x) { return { x: x, y: (state.regSob.a * Math.log(x) + state.regSob.b) * 100 }; });
+      datasets.push({
+        label: 'Curva Soberanos (Log)',
+        data: sobLine,
+        type: 'line',
+        borderColor: '#d97706',
+        borderWidth: 3.2,
+        borderDash: [6, 4],
+        pointRadius: 0,
+        fill: false
+      });
+    }
+    if (bopreales.length > 0) {
+      datasets.push({
+        label: 'Bopreales (BPA7D..BPD7D, BPA8D/BPB8D)',
+        data: bopreales,
+        backgroundColor: 'rgba(13, 148, 136, 0.72)',
+        borderColor: '#134e4a',
+        borderWidth: 2.2,
+        pointStyle: 'rect',
+        pointRadius: function(ctx) { return (ctx.raw && ctx.raw.r) || 7.5; }
+      });
+    }
+  }
+
+  return {
+    type: 'scatter',
+    data: { datasets: datasets },
+    plugins: [smartCalloutPlugin],
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      layout: { padding: { top: 20, right: 28, left: 10, bottom: 10 } },
+      plugins: {
+        datalabels: { display: false },
+        smartCalloutPlugin: { enabled: showLabels, fontSize: isVerticalExport ? 11.5 : 10.5 },
+        legend: {
+          position: 'top',
+          labels: { font: { size: 12, weight: '700', family: 'Plus Jakarta Sans' }, usePointStyle: true, padding: 14 }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(ctx) {
+              var raw = ctx.raw;
+              var volTxt = raw.vol ? ' | Vol: ' + Math.round(raw.vol).toLocaleString('es-AR') : '';
+              var sprTxt = (raw.spread !== undefined && raw.spread !== null && !isNaN(raw.spread)) ? ' | Spread: ' + Math.round(raw.spread) + ' bps' : '';
+              return (raw.emisor || raw.label) + ': MD ' + raw.x.toFixed(2) + ' | TIR ' + raw.y.toFixed(2) + '%' + sprTxt + volTxt;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          title: { display: true, text: 'Modified Duration (Años)', font: { weight: '800', size: 13 } },
+          min: 0.4,
+          max: 8.0,
+          grid: { color: '#cbd5e1', lineWidth: 0.8 }
+        },
+        y: {
+          title: { display: true, text: 'TIR MEP (%)', font: { weight: '800', size: 13 } },
+          min: fullScale ? 0 : 2.0,
+          max: fullScale ? 23.0 : 11.5,
+          grid: { color: '#cbd5e1', lineWidth: 0.8 }
+        }
+      }
+    }
+  };
+}
+
+function updateChart() {
+  var chartTab = document.getElementById('tab-chart');
+  if (!chartTab || !chartTab.classList.contains('active')) return;
+  if (typeof Chart === 'undefined') return;
+  var regEl = document.getElementById('chart-reg-info');
+  if (regEl) {
+    regEl.textContent = 'Curva Corp AAA: y = ' + state.regCorp.a.toFixed(4) + '·ln(MD) + ' + state.regCorp.b.toFixed(4) + '  |  Curva Sob: y = ' + state.regSob.a.toFixed(4) + '·ln(MD) + ' + state.regSob.b.toFixed(4) + '  |  UST (' + state.ustDate + ')';
+  }
+  var canvasEl = document.getElementById('yieldCurveChart');
+  if (!canvasEl) return;
+  var ctx = canvasEl.getContext('2d');
+  if (chartInstance) chartInstance.destroy();
+  chartInstance = new Chart(ctx, buildChartConfig(false));
+}
+
+function renderAll() {
+  renderCorpsTable();
+  renderSobsTable();
+  renderOffAndUstTables();
+  scheduleChartUpdate();
+}
+
+function downloadCanvasAsPng(canvas, filename) {
+  var dataUrl = canvas.toDataURL('image/png', 1.0);
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  if (isIOS) {
+    var win = window.open('', '_blank');
+    if (win) {
+      win.document.write('<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + filename + '</title><style>body{margin:0;background:#06142e;display:flex;flex-direction:column;align-items:center;padding:14px;font-family:sans-serif;color:#fff;}img{max-width:100%;height:auto;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.4);}p{font-size:13px;margin-bottom:10px;}</style></head><body><p>Mantené presionada la imagen y tocá <strong>Guardar en Fotos</strong> para enviarla por WhatsApp.</p><img src="' + dataUrl + '" /></body></html>');
+      win.document.close();
+      return;
+    }
+  }
+  var link = document.createElement('a');
+  link.download = filename;
+  link.href = dataUrl;
+  link.click();
+}
+
+function exportTableVerticalImage() {
+  if (typeof html2canvas === 'undefined') {
+    alert('No se pudo cargar html2canvas.');
+    return;
+  }
+  var stage = document.getElementById('wa-export-stage');
+  var fechaHoy = formatDateAR(new Date());
+  var canjeTxt = (state.canje * 100).toFixed(2) + '%';
+  var corpsSorted = state.corpsComputed.slice().sort(function(a, b) { return a.md - b.md; });
+  var sobsSorted = state.sobsComputed.slice().sort(function(a, b) { return a.md - b.md; });
+
+  var posBadgeHtml = function(pos) {
+    var bg = pos === 'Overweight' ? '#15803d' : pos === 'Underweight' ? '#b91c1c' : '#e2e8f0';
+    var col = pos === 'Neutral' ? '#1e293b' : '#ffffff';
+    return '<span style="background:' + bg + ';color:' + col + ';padding:3px 9px;border-radius:999px;font-weight:700;font-size:11px;display:inline-block;">' + pos + '</span>';
+  };
+  var rowBg = function(pos) { return pos === 'Overweight' ? '#f0fdf4' : pos === 'Underweight' ? '#fef2f2' : '#ffffff'; };
+  var buildRowsHtml = function(items, isSob) {
+    return items.map(function(r) {
+      return '<tr style="background:' + rowBg(r.pos) + ';border-bottom:1px solid #e2e8f0;">' +
+        '<td style="padding:7px 8px;text-align:left;font-weight:700;color:#0a1f44;">' + r.emisor + '</td>' +
+        '<td style="padding:7px 8px;text-align:left;font-family:\'JetBrains Mono\',monospace;font-weight:700;">' + r.ticker + '</td>' +
+        '<td style="padding:7px 8px;text-align:right;font-family:\'JetBrains Mono\',monospace;">' + fmtNum(r.md, 2) + '</td>' +
+        '<td style="padding:7px 8px;text-align:right;font-family:\'JetBrains Mono\',monospace;font-weight:800;color:#0a1f44;">' + fmtPct(r.tir, 2) + '</td>' +
+        '<td style="padding:7px 8px;text-align:right;font-family:\'JetBrains Mono\',monospace;">' + (typeof r.cupon === 'number' ? fmtPct(r.cupon, 2) : '-') + '</td>' +
+        '<td style="padding:7px 8px;text-align:right;font-family:\'JetBrains Mono\',monospace;">' + (r.is_fci ? '1,0000' : fmtNum(r.precio, 4)) + '</td>' +
+        '<td style="padding:7px 8px;text-align:left;">' + r.amort + '</td>' +
+        '<td style="padding:7px 8px;text-align:left;">' + r.ley + '</td>' +
+        '<td style="padding:7px 8px;text-align:left;">' + (isSob ? r.rescate : r.calif) + '</td>' +
+        '<td style="padding:7px 8px;text-align:right;font-family:\'JetBrains Mono\',monospace;">' + (r.spread !== null && !isNaN(r.spread) ? Math.round(r.spread) + ' bps' : '-') + '</td>' +
+        '<td style="padding:7px 8px;text-align:left;">' + posBadgeHtml(r.pos) + '</td>' +
+        '<td style="padding:7px 8px;text-align:right;font-family:\'JetBrains Mono\',monospace;font-weight:700;">' + (r.ret_cable !== null ? fmtPct(r.ret_cable, 2) : '-') + '</td></tr>';
+    }).join('');
+  };
+
+  stage.style.width = '1080px';
+  stage.innerHTML =
+    '<div style="background:linear-gradient(135deg,#040d21 0%,#0a1f44 100%);color:#fff;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;">' +
+    '<div><div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#38bdf8;font-weight:800;">Equipo IFA Marconi &bull; USO INTERNO</div>' +
+    '<div style="font-family:\'Playfair Display\',serif;font-size:24px;font-weight:700;margin-top:3px;">Curva Hard Dollar &bull; Shortlist Renta Fija</div></div>' +
+    '<div style="text-align:right;font-size:12px;color:#cbd5e1;"><div>Fecha: <strong style="color:#fff;">' + fechaHoy + '</strong> (Liq. T+1)</div>' +
+    '<div>Canje Implícito AL30: <strong style="color:#38bdf8;">' + canjeTxt + '</strong></div></div></div>' +
+    '<div style="padding:20px 24px;"><div style="font-size:15px;font-weight:800;color:#0a1f44;margin-bottom:8px;border-left:4px solid #00a8e8;padding-left:10px;">Obligaciones Negociables + FCIs MEP | Equipo IFA Marconi | USO INTERNO</div>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:22px;"><thead><tr style="background:#0a1f44;color:#ffffff;font-size:10.5px;text-transform:uppercase;">' +
+    '<th style="padding:8px;text-align:left;">Emisor</th><th style="padding:8px;text-align:left;">Ticker</th><th style="padding:8px;text-align:right;">MD</th><th style="padding:8px;text-align:right;">TIR</th>' +
+    '<th style="padding:8px;text-align:right;">Cupón</th><th style="padding:8px;text-align:right;">Precio</th><th style="padding:8px;text-align:left;">Amort.</th><th style="padding:8px;text-align:left;">Ley</th>' +
+    '<th style="padding:8px;text-align:left;">Calif.</th><th style="padding:8px;text-align:right;">Spread</th><th style="padding:8px;text-align:left;">Posición</th><th style="padding:8px;text-align:right;">Ret. Cable</th></tr></thead>' +
+    '<tbody>' + buildRowsHtml(corpsSorted, false) + '</tbody></table>' +
+    '<div style="font-size:15px;font-weight:800;color:#0a1f44;margin-bottom:8px;border-left:4px solid #00a8e8;padding-left:10px;">Soberanos | Equipo IFA Marconi | USO INTERNO</div>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:11.5px;"><thead><tr style="background:#0a1f44;color:#ffffff;font-size:10.5px;text-transform:uppercase;">' +
+    '<th style="padding:8px;text-align:left;">Emisor</th><th style="padding:8px;text-align:left;">Ticker</th><th style="padding:8px;text-align:right;">MD</th><th style="padding:8px;text-align:right;">TIR</th>' +
+    '<th style="padding:8px;text-align:right;">Cupón</th><th style="padding:8px;text-align:right;">Precio</th><th style="padding:8px;text-align:left;">Amort.</th><th style="padding:8px;text-align:left;">Ley</th>' +
+    '<th style="padding:8px;text-align:left;">Rescate DL</th><th style="padding:8px;text-align:right;">Spread</th><th style="padding:8px;text-align:left;">Posición</th><th style="padding:8px;text-align:right;">Ret. Cable</th></tr></thead>' +
+    '<tbody>' + buildRowsHtml(sobsSorted, true) + '</tbody></table>' +
+    '<div style="margin-top:14px;font-size:10px;color:#64748b;line-height:1.4;"><strong>S.E.U.O. — USO INTERNO EQUIPO IFA MARCONI:</strong> Precios dirty MEP liquidación T+1. Retorno Cable simulado con precio ajustado por canje. No contempla gastos operativos ni constituye recomendación personalizada de inversión.</div></div>';
+
+  setTimeout(function() {
+    html2canvas(stage, { scale: 2, backgroundColor: '#ffffff' }).then(function(canvas) {
+      downloadCanvasAsPng(canvas, 'Curva_HD_Shortlist_' + new Date().toISOString().slice(0, 10) + '.png');
+      stage.innerHTML = '';
+    });
+  }, 120);
+}
+
+function exportChartVerticalImage() {
+  if (typeof html2canvas === 'undefined' || typeof Chart === 'undefined') {
+    alert('No se pudieron cargar las librerías del gráfico.');
+    return;
+  }
+  var stage = document.getElementById('wa-export-stage');
+  var fechaHoy = formatDateAR(new Date());
+  var canjeTxt = (state.canje * 100).toFixed(2) + '%';
+
+  stage.style.width = '1080px';
+  stage.innerHTML =
+    '<div style="background:linear-gradient(135deg,#040d21 0%,#0a1f44 100%);color:#fff;padding:24px 30px;display:flex;justify-content:space-between;align-items:center;">' +
+    '<div><div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#38bdf8;font-weight:800;">Equipo IFA Marconi &bull; USO INTERNO</div>' +
+    '<div style="font-family:\'Playfair Display\',serif;font-size:26px;font-weight:700;margin-top:3px;">Curvas Hard Dollar: TIR MEP vs. MD</div></div>' +
+    '<div style="text-align:right;font-size:12.5px;color:#cbd5e1;"><div>Fecha: <strong style="color:#fff;">' + fechaHoy + '</strong></div>' +
+    '<div>Canje AL30: <strong style="color:#38bdf8;">' + canjeTxt + '</strong></div></div></div>' +
+    '<div style="padding:20px 28px 10px;"><div style="font-size:12.5px;color:#475569;margin-bottom:10px;font-weight:600;">' +
+    'Curva Corp AAA: y = ' + state.regCorp.a.toFixed(4) + '·ln(MD) + ' + state.regCorp.b.toFixed(4) + ' &nbsp;|&nbsp; Curva Sob: y = ' + state.regSob.a.toFixed(4) + '·ln(MD) + ' + state.regSob.b.toFixed(4) + ' &nbsp;|&nbsp; Tamaño burbuja = Volumen operado</div>' +
+    '<div style="width:1024px;height:1320px;position:relative;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:12px;"><canvas id="wa-export-chart-canvas"></canvas></div>' +
+    '<div style="margin-top:12px;font-size:10.5px;color:#64748b;line-height:1.4;"><strong>S.E.U.O. — USO INTERNO EQUIPO IFA MARCONI:</strong> Precios dirty MEP liquidación T+1. La curva corporativa contempla exclusivamente emisiones AAA (Arg). Documento meramente informativo.</div></div>';
+
+  setTimeout(function() {
+    var exportCtx = document.getElementById('wa-export-chart-canvas').getContext('2d');
+    var tempChart = new Chart(exportCtx, buildChartConfig(true));
+    setTimeout(function() {
+      html2canvas(stage, { scale: 2, backgroundColor: '#ffffff' }).then(function(canvas) {
+        downloadCanvasAsPng(canvas, 'Grafico_Curva_HD_' + new Date().toISOString().slice(0, 10) + '.png');
+        tempChart.destroy();
+        stage.innerHTML = '';
+      });
+    }, 150);
+  }, 80);
+}
+
+function switchTab(id, btn, heroTitle) {
+  document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+  var panel = document.getElementById(id);
+  if (panel) panel.classList.add('active');
+  if (btn) btn.classList.add('active');
+  var heroEl = document.getElementById('hero-main-title');
+  if (heroTitle && heroEl) heroEl.textContent = heroTitle;
+  if (id === 'tab-chart') updateChart();
+}
+
+function setFilter(table, key, val, btn) {
+  state.filters[table][key] = val;
+  if (btn && btn.parentElement) {
+    btn.parentElement.querySelectorAll('.filter-chip').forEach(function(c) { c.classList.remove('active'); });
+    btn.classList.add('active');
+  }
+  if (table === 'corps') renderCorpsTable();
+  else renderSobsTable();
+}
+
+function sortTable(table, key) {
+  var f = state.filters[table];
+  if (f.sortKey === key) f.sortAsc = !f.sortAsc;
+  else { f.sortKey = key; f.sortAsc = true; }
+  if (table === 'corps') renderCorpsTable();
+  else renderSobsTable();
+}
+
+function updatePosition(ticker, newPos) {
+  var ov = getLocalOverrides();
+  ov.positions[ticker] = newPos;
+  saveLocalOverrides(ov);
+  recalculateModel();
+}
+
+function updateRating(ticker, newRating) {
+  var ov = getLocalOverrides();
+  ov.ratings[ticker] = newRating.trim() || 'AAA (Arg)';
+  saveLocalOverrides(ov);
+  recalculateModel();
+}
+
+function editLocalFci(ticker, field, val) {
+  var num = parseFloat(val);
+  if (isNaN(num)) return;
+  var ov = getLocalOverrides();
+  var currentItem = state.corpsComputed.concat(state.sobsComputed).find(function(x) { return x.ticker === ticker; });
+  if (!ov.fciLocalRates[ticker]) ov.fciLocalRates[ticker] = { md: currentItem ? currentItem.md : 1.0, tir: currentItem ? currentItem.tir : 0.05 };
+  ov.fciLocalRates[ticker][field] = num;
+  saveLocalOverrides(ov);
+  recalculateModel();
+}
+
+function editFciOff(idx, field, val) {
+  var num = parseFloat(val);
+  if (isNaN(num)) return;
+  var ov = getLocalOverrides();
+  var current = ov.fcisOff || state.fcisOff.map(function(f) { return { nombre: f.nombre, md: f.md, yield_cable: f.yield_cable, calif: f.calif, fee: f.fee }; });
+  current[idx][field] = num;
+  ov.fcisOff = current;
+  saveLocalOverrides(ov);
+  recalculateModel();
+}
+
+function resetFciOff() {
+  var ov = getLocalOverrides();
+  ov.fcisOff = null;
+  saveLocalOverrides(ov);
+  recalculateModel();
+}
+
+function openAddBondModal() { document.getElementById('modal-add-bond').classList.add('open'); }
+
+function saveNewBond() {
+  var cat = document.getElementById('nb-cat').value;
+  var emisor = document.getElementById('nb-emisor').value.trim();
+  var ticker = document.getElementById('nb-ticker').value.trim().toUpperCase();
+  var cuponPct = parseFloat(document.getElementById('nb-cupon').value);
+  var vnMin = parseInt(document.getElementById('nb-vn').value, 10) || 1;
+  var amort = document.getElementById('nb-amort').value;
+  var ley = document.getElementById('nb-ley').value;
+  var calif = document.getElementById('nb-calif').value.trim() || 'AAA (Arg)';
+  var pos = document.getElementById('nb-pos').value;
+  var cfRaw = document.getElementById('nb-cf').value.trim();
+  if (!emisor || !ticker || !cfRaw) { alert('Completá Emisor, Ticker y al menos una fila de Cashflow.'); return; }
+  var cfLines = cfRaw.split(/\r?\n+/);
+  var rawCf = [];
+  for (var i = 0; i < cfLines.length; i++) {
+    var parts = cfLines[i].trim().split(/[\s,;]+/);
+    if (parts.length >= 2) {
+      var dt = parts[0].trim();
+      if (dt.indexOf('/') !== -1) {
+        var dmy = dt.split('/');
+        dt = dmy[2] + '-' + dmy[1].padStart(2, '0') + '-' + dmy[0].padStart(2, '0');
+      }
+      var amt = parseFloat(parts[1].replace(',', '.'));
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dt) && !isNaN(amt) && amt > 0) rawCf.push({ d: dt, cf: amt });
+    }
+  }
+  if (rawCf.length === 0) { alert('No se pudieron leer las fechas y montos del cashflow.'); return; }
+  var cf = normalizeCashflowsTo10k(rawCf);
+  var newBond = { emisor: emisor, ticker: ticker, md_static: 1.0, tir_static: 0.08, cupon: isNaN(cuponPct) ? 0 : cuponPct / 100, precio_static: 1.0, vn_min: vnMin, amort: amort, ley: ley, calif: calif, rescate: '-', pos: pos, is_fci: false, cf: cf };
+  var ov = getLocalOverrides();
+  ov.customBonds[cat] = ov.customBonds[cat].filter(function(b) { return b.ticker !== ticker; });
+  ov.customBonds[cat].push(newBond);
+  saveLocalOverrides(ov);
+  closeModal('modal-add-bond');
+  recalculateModel();
+}
+
+function openExportModal() {
+  var posMap = {}, ratingMap = {}, fciRatesMap = {};
+  state.corpsComputed.concat(state.sobsComputed).forEach(function(x) {
+    posMap[x.ticker] = x.pos;
+    ratingMap[x.ticker] = x.calif;
+    if (x.is_fci) fciRatesMap[x.ticker] = { md: x.md, tir: x.tir };
+  });
+  var offClean = state.fcisOff.map(function(f) { return { nombre: f.nombre, md: f.md, yield_cable: f.yield_cable, calif: f.calif, fee: f.fee }; });
+  var exportObj = {
+    updatedAt: new Date().toISOString().slice(0, 10),
+    positions: posMap,
+    ratings: ratingMap,
+    fciLocalRates: fciRatesMap,
+    fcisOff: offClean,
+    customBonds: {
+      corps: getAllBaseCorps().filter(function(b) { return !BASE_DATA.corps.some(function(base) { return base.ticker === b.ticker; }); }),
+      sobs: getAllBaseSobs().filter(function(b) { return !BASE_DATA.sobs.some(function(base) { return base.ticker === b.ticker; }); })
+    }
+  };
+  document.getElementById('export-code-area').value = 'const WEEKLY_OVERRIDES = ' + JSON.stringify(exportObj, null, 2) + ';';
+  document.getElementById('modal-export').classList.add('open');
+}
+
+function copyExportCode() {
+  var el = document.getElementById('export-code-area');
+  el.select();
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(el.value);
+  alert('Código copiado. Pegalo en index.html en GitHub para publicar todos los cambios.');
+}
+
+function clearLocalOverrides() {
+  try { localStorage.removeItem('curva_hd_overrides_v9_5'); } catch (e) {}
+  closeModal('modal-export');
+  recalculateModel();
+}
+
+function openUstPasteModal() { document.getElementById('modal-ust').classList.add('open'); }
+
+function applyPastedUst() {
+  var raw = document.getElementById('ust-paste-area').value.trim();
+  var parts = raw.split(/\s+/);
+  if (parts.length < 13) { alert('Pegá la fila completa incluyendo la fecha y los plazos hasta 10 Yr.'); return; }
+  var tenors = [
+    { plazo: '1mo', dur: 30/365, idx: 1 }, { plazo: '1.5mo', dur: 45/365, idx: 2 }, { plazo: '2mo', dur: 60/365, idx: 3 },
+    { plazo: '3mo', dur: 90/365, idx: 4 }, { plazo: '4mo', dur: 120/365, idx: 5 }, { plazo: '6mo', dur: 180/365, idx: 6 },
+    { plazo: '1y', dur: 1.0, idx: 7 }, { plazo: '2y', dur: 2.0, idx: 8 }, { plazo: '3y', dur: 3.0, idx: 9 },
+    { plazo: '5y', dur: 5.0, idx: 10 }, { plazo: '7y', dur: 7.0, idx: 11 }, { plazo: '10y', dur: 10.0, idx: 12 }
+  ];
+  var parsed = [];
+  for (var i = 0; i < tenors.length; i++) {
+    var val = parseFloat(parts[tenors[i].idx].replace(',', '.'));
+    if (!isNaN(val)) parsed.push({ plazo: tenors[i].plazo, dur: tenors[i].dur, yield: val / 100 });
+  }
+  if (parsed.length >= 8) {
+    state.ustDate = parts[0];
+    state.ustPoints = parsed;
+    var dot = document.getElementById('dot-ust');
+    var lbl = document.getElementById('txt-ust');
+    if (dot) dot.className = 'dot ok';
+    if (lbl) lbl.textContent = 'UST Manual (' + parts[0] + ')';
+    closeModal('modal-ust');
+    recalculateModel();
+  }
+}
+
+
+function openManualGuideModal() {
+  var errEl = document.getElementById('guide-pass-error');
+  var inpEl = document.getElementById('guide-pass-input');
+  if (errEl) errEl.style.display = 'none';
+  if (inpEl) inpEl.value = '';
+  document.getElementById('modal-guide-auth').classList.add('open');
+  setTimeout(function() { if (inpEl) inpEl.focus(); }, 60);
+}
+
+function verifyGuidePassword() {
+  var inpEl = document.getElementById('guide-pass-input');
+  var errEl = document.getElementById('guide-pass-error');
+  var val = inpEl ? inpEl.value.trim() : '';
+  if (val === 'mañanero') {
+    closeModal('modal-guide-auth');
+    document.getElementById('modal-manual-guide').classList.add('open');
+  } else {
+    if (errEl) errEl.style.display = 'block';
+  }
+}
+
+function closeModal(id) {
+  var el = document.getElementById(id);
+  if (el) el.classList.remove('open');
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() { refreshAllData(); });
+} else {
+  refreshAllData();
+}
+</script>
+</body>
+</html>
