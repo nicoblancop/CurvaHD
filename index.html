@@ -432,13 +432,78 @@
       .card { padding: 14px 12px; border-radius: 10px; }
       .card-title { font-size: 14.5px; }
       .filters { width: 100%; }
-      .filters input[type="text"], .filters select { width: 100% !important; min-height: 36px; font-size: 13px; }
+      .filters input[type="text"], .filters select, .multi-select-wrap, .multi-select-btn { width: 100% !important; min-height: 36px; font-size: 13px; }
       .filter-group { width: 100%; overflow-x: auto; justify-content: flex-start; }
       .filter-chip { flex: 1 0 auto; text-align: center; padding: 6px 10px; }
       .chart-box { height: 420px; }
       .chart-legend-bar { font-size: 11px; gap: 8px; padding: 8px 10px; }
       .form-grid { grid-template-columns: 1fr; }
       .modal { padding: 16px; }
+    }
+
+
+    .multi-select-wrap { position: relative; display: inline-block; }
+    .multi-select-btn {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 175px;
+      justify-content: space-between;
+    }
+    .multi-select-btn:hover { border-color: var(--cyan-brand); }
+    .multi-select-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      z-index: 40;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 12px 24px rgba(10, 31, 68, 0.14);
+      padding: 8px 10px;
+      min-width: 230px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+    .multi-select-menu.open { display: block; }
+    .multi-select-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .multi-select-item:hover { background: #f1f5f9; }
+    .multi-select-actions {
+      display: flex;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 11px;
+    }
+    .multi-select-actions button {
+      background: none;
+      border: none;
+      color: var(--cyan-brand);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
     }
 
     #wa-export-stage {
@@ -499,9 +564,19 @@
         </div>
         <div class="filters">
           <input type="text" id="search-corps" placeholder="Buscar ticker..." oninput="renderCorpsTable()" style="width:145px;" />
-          <select id="select-emisor-corps" onchange="renderCorpsTable()" title="Filtrar por Emisor Corporativo">
-            <option value="ALL">Emisor: Todos</option>
-          </select>
+          <div class="multi-select-wrap" id="emisor-multiselect-wrap">
+            <button type="button" class="multi-select-btn" id="btn-emisor-corps" onclick="toggleEmisorDropdown(event)">
+              <span id="txt-emisor-corps">Emisores: Todos</span>
+              <span>&#9662;</span>
+            </button>
+            <div class="multi-select-menu" id="menu-emisor-corps" onclick="event.stopPropagation()">
+              <div class="multi-select-actions">
+                <button type="button" onclick="selectAllEmisores(true)">Seleccionar todos</button>
+                <button type="button" onclick="selectAllEmisores(false)">Limpiar</button>
+              </div>
+              <div id="list-emisor-corps"></div>
+            </div>
+          </div>
           <div class="filter-group">
             <button class="filter-chip active" onclick="setFilter('corps','pos','ALL',this)">Todos</button>
             <button class="filter-chip" onclick="setFilter('corps','pos','Overweight',this)">Overweight</button>
@@ -623,7 +698,7 @@
         <span><strong>Volumen (Tamaño de burbuja):</strong></span>
         <span class="bubble-guide"><span class="b-dot" style="width:9px;height:9px;"></span> Bajo (&lt;50k)</span>
         <span class="bubble-guide"><span class="b-dot" style="width:16px;height:16px;"></span> Medio (~200k)</span>
-        <span class="bubble-guide"><span class="b-dot" style="width:24px;height:24px;"></span> Alto (&gt;500k)</span>
+        <span class="bubble-guide"><span class="b-dot" style="width:24px;height:24px;"></span> Alto / FCIs (Liquidez Total)</span>
         <span style="margin-left:auto;color:#0a1f44;font-weight:700;">Marcá "Escala Completa" para ver AO27, Bopreales y Soberanos arriba del 12%</span>
       </div>
       <div class="chart-box">
@@ -820,7 +895,7 @@
 
 <script>
 const WEEKLY_OVERRIDES = {
-  "updatedAt": "2026-12-09",
+  "updatedAt": "2026-12-11",
   "positions": {
     "RC1CO": "Neutral",
     "TLCMO": "Neutral",
@@ -922,7 +997,7 @@ const WEEKLY_OVERRIDES = {
   "fciLocalRates": {
     "ESTRA1A": {
       "md": 0.7,
-      "tir": 0.037000000000000005
+      "tir": 0.037
     },
     "BAHUSDA": {
       "md": 2.8,
@@ -934,7 +1009,7 @@ const WEEKLY_OVERRIDES = {
     },
     "BCRDolarA": {
       "md": 2.5,
-      "tir": 0.14400000000000002
+      "tir": 0.144
     }
   },
   "fcisOff": [
@@ -962,7 +1037,7 @@ const WEEKLY_OVERRIDES = {
     {
       "nombre": "Balanz LATAM",
       "md": 2.98,
-      "yield_cable": 0.07400000000000001,
+      "yield_cable": 0.074,
       "calif": "BB+",
       "fee": 0.01
     },
@@ -1005,7 +1080,7 @@ let state = {
   regBopreal: { a: 0.0, b: 0.0 },
   regFciOff: { a: 0.0, b: 0.0 },
   filters: {
-    corps: { pos: 'ALL', ley: 'ALL', sortKey: 'md', sortAsc: true },
+    corps: { pos: 'ALL', ley: 'ALL', emisores: [], sortKey: 'md', sortAsc: true },
     sobs: { pos: 'ALL', ley: 'ALL', sortKey: 'md', sortAsc: true }
   }
 };
@@ -1079,7 +1154,7 @@ function fitLogRegression(points) {
 
 function getLocalOverrides() {
   try {
-    var raw = localStorage.getItem('curva_hd_overrides_v9_5');
+    var raw = localStorage.getItem('curva_hd_overrides_v9_9');
     var parsed = raw ? JSON.parse(raw) : {};
     return {
       positions: parsed.positions || {},
@@ -1094,7 +1169,7 @@ function getLocalOverrides() {
 }
 
 function saveLocalOverrides(obj) {
-  try { localStorage.setItem('curva_hd_overrides_v9_5', JSON.stringify(obj)); } catch (e) {}
+  try { localStorage.setItem('curva_hd_overrides_v9_9', JSON.stringify(obj)); } catch (e) {}
 }
 
 function getEffectivePosition(ticker, defaultPos) {
@@ -1370,23 +1445,83 @@ function getAllBaseSobs() {
     .concat((local.customBonds && local.customBonds.sobs) || []);
 }
 
+function toggleEmisorDropdown(e) {
+  if (e) e.stopPropagation();
+  var menu = document.getElementById('menu-emisor-corps');
+  if (menu) menu.classList.toggle('open');
+}
+
+document.addEventListener('click', function() {
+  var menu = document.getElementById('menu-emisor-corps');
+  if (menu) menu.classList.remove('open');
+});
+
+function updateEmisorButtonText() {
+  var lbl = document.getElementById('txt-emisor-corps');
+  if (!lbl) return;
+  var sel = state.filters.corps.emisores;
+  if (!sel || sel.length === 0) {
+    lbl.textContent = 'Emisores: Todos';
+  } else if (sel.length === 1) {
+    lbl.textContent = 'Emisor: ' + sel[0];
+  } else {
+    lbl.textContent = 'Emisores (' + sel.length + ')';
+  }
+}
+
+function onEmisorCheckboxChange(iss, checked) {
+  var arr = state.filters.corps.emisores.slice();
+  if (checked) {
+    if (arr.indexOf(iss) === -1) arr.push(iss);
+  } else {
+    arr = arr.filter(function(x) { return x !== iss; });
+  }
+  state.filters.corps.emisores = arr;
+  updateEmisorButtonText();
+  renderCorpsTable();
+}
+
+function selectAllEmisores(selectAll) {
+  if (!selectAll) {
+    state.filters.corps.emisores = [];
+  } else {
+    var all = [];
+    document.querySelectorAll('#list-emisor-corps input[type="checkbox"]').forEach(function(cb) {
+      all.push(cb.value);
+    });
+    state.filters.corps.emisores = all;
+  }
+  document.querySelectorAll('#list-emisor-corps input[type="checkbox"]').forEach(function(cb) {
+    cb.checked = state.filters.corps.emisores.indexOf(cb.value) !== -1;
+  });
+  updateEmisorButtonText();
+  renderCorpsTable();
+}
+
 function populateCorpIssuerSelect() {
-  var sel = document.getElementById('select-emisor-corps');
-  if (!sel) return;
-  var prevVal = sel.value;
+  var container = document.getElementById('list-emisor-corps');
+  if (!container) return;
   var issuers = new Set();
   getAllBaseCorps().forEach(function(item) {
     if (!item.is_fci) issuers.add(getCorpIssuerGroup(item.emisor));
   });
   var sorted = Array.from(issuers).sort(function(a, b) { return a.localeCompare(b); });
-  sel.innerHTML = '<option value="ALL">Emisor: Todos</option>';
+  container.innerHTML = '';
   sorted.forEach(function(iss) {
-    var opt = document.createElement('option');
-    opt.value = iss;
-    opt.textContent = iss;
-    if (iss === prevVal) opt.selected = true;
-    sel.appendChild(opt);
+    var row = document.createElement('label');
+    row.className = 'multi-select-item';
+    var cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.value = iss;
+    cb.checked = state.filters.corps.emisores.indexOf(iss) !== -1;
+    cb.onchange = function() { onEmisorCheckboxChange(iss, cb.checked); };
+    var span = document.createElement('span');
+    span.textContent = iss;
+    row.appendChild(cb);
+    row.appendChild(span);
+    container.appendChild(row);
   });
+  updateEmisorButtonText();
 }
 
 function recalculateModel() {
@@ -1468,17 +1603,16 @@ function getHeatmapStyle(val, minVal, maxVal) {
 
 function renderCorpsTable() {
   var searchEl = document.getElementById('search-corps');
-  var selEmisorEl = document.getElementById('select-emisor-corps');
   var tbody = document.getElementById('tbody-corps');
   if (!tbody) return;
   var q = searchEl ? searchEl.value.toLowerCase() : '';
-  var selEmisor = selEmisorEl ? selEmisorEl.value : 'ALL';
   var f = state.filters.corps;
+  var selEmisores = f.emisores || [];
 
   var list = state.corpsComputed.filter(function(item) {
     if (f.pos !== 'ALL' && item.pos !== f.pos) return false;
     if (f.ley !== 'ALL' && item.ley !== f.ley) return false;
-    if (selEmisor !== 'ALL' && getCorpIssuerGroup(item.emisor) !== selEmisor) return false;
+    if (selEmisores.length > 0 && selEmisores.indexOf(getCorpIssuerGroup(item.emisor)) === -1) return false;
     if (q && item.emisor.toLowerCase().indexOf(q) === -1 && item.ticker.toLowerCase().indexOf(q) === -1) return false;
     return true;
   });
@@ -1693,12 +1827,15 @@ function renderOffAndUstTables() {
 
 var chartInstance = null;
 
-// Radio bien diferenciado según volumen: desde 4.5 px (bajo) hasta 25 px (alto)
+// FCIs tienen liquidez total => pelota grande (23px). Bonos con fuerte diferenciación por volumen (4px a 24px)
 function computeBubbleRadius(vol, minLogVol, maxLogVol, isFci) {
-  if (isFci || !vol || vol <= 0 || maxLogVol <= minLogVol) return 7.5;
+  if (isFci) return 23.0;
+  if (!vol || vol <= 0) return 4.5;
+  if (maxLogVol <= minLogVol) return 9.0;
   var lv = Math.log10(Math.max(vol, 1));
   var norm = Math.max(0, Math.min(1, (lv - minLogVol) / (maxLogVol - minLogVol)));
-  return Number((4.5 + Math.pow(norm, 0.85) * 20.5).toFixed(1));
+  // Curva convexa (exponente 1.45) para separar mucho más los volúmenes bajos/medios de los altos
+  return Number((4.0 + Math.pow(norm, 1.45) * 20.0).toFixed(1));
 }
 
 // Dibujado limpio de etiquetas y líneas guía sin encimarse en el canvas
@@ -1834,7 +1971,7 @@ function buildChartConfig(isVerticalExport) {
   var maxLogVol = logVols.length ? Math.max.apply(null, logVols) : 6.8;
 
   var mapPoint = function(x) {
-    var volTxt = fmtVolCompact(x.volumen);
+    var volTxt = x.is_fci ? 'FCI' : fmtVolCompact(x.volumen);
     var lbl = (showVolInLabel && volTxt) ? x.ticker + ' (' + volTxt + ')' : x.ticker;
     return {
       x: x.md,
@@ -1843,7 +1980,8 @@ function buildChartConfig(isVerticalExport) {
       ticker: x.ticker,
       emisor: x.emisor,
       spread: x.spread,
-      vol: x.volumen,
+      vol: x.is_fci ? 5000000 : x.volumen,
+      isFci: !!x.is_fci,
       r: computeBubbleRadius(x.volumen, minLogVol, maxLogVol, x.is_fci)
     };
   };
@@ -1993,7 +2131,7 @@ function buildChartConfig(isVerticalExport) {
           callbacks: {
             label: function(ctx) {
               var raw = ctx.raw;
-              var volTxt = raw.vol ? ' | Vol: ' + Math.round(raw.vol).toLocaleString('es-AR') : '';
+              var volTxt = raw.isFci ? ' | Liquidez Total (FCI)' : (raw.vol ? ' | Vol: ' + Math.round(raw.vol).toLocaleString('es-AR') : '');
               var sprTxt = (raw.spread !== undefined && raw.spread !== null && !isNaN(raw.spread)) ? ' | Spread: ' + Math.round(raw.spread) + ' bps' : '';
               return (raw.emisor || raw.label) + ': MD ' + raw.x.toFixed(2) + ' | TIR ' + raw.y.toFixed(2) + '%' + sprTxt + volTxt;
             }
@@ -2297,7 +2435,7 @@ function copyExportCode() {
 }
 
 function clearLocalOverrides() {
-  try { localStorage.removeItem('curva_hd_overrides_v9_5'); } catch (e) {}
+  try { localStorage.removeItem('curva_hd_overrides_v9_9'); } catch (e) {}
   closeModal('modal-export');
   recalculateModel();
 }
